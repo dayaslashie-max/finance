@@ -1,8 +1,4 @@
-// 我的記帳本：設定檔
-// 把兩個值貼在引號裡面，存檔後上傳到 GitHub。
 window.APP_CONFIG = {
-  // Google 的「OAuth 用戶端 ID」，長得像 1234567890-abcdefg.apps.googleusercontent.com
-  clientId: '貼上用戶端ID',
-  // 試算表網址中 /d/ 和 /edit 之間那一長串
-  sheetId: '貼上試算表ID'
+  clientId: '300040381488-94na7bp8ur3jesveb7oreald2et13066.apps.googleusercontent.com',
+  sheetId: '15DFmzdCRsOXzgJ-4wZw0OtPPp12bvXcIQMlfaqx23SQ'
 };
