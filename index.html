@@ -404,6 +404,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* 每日記帳頁也有＋，放在底部「一次記下」列的上方 */
 body[data-page=daily] #fab{bottom:118px}
 @media (max-width:820px){ body[data-page=daily] #fab{bottom:calc(env(safe-area-inset-bottom) + 160px)} }
+
+/* 手機：頂部「指南／設定」和頁籤固定在最上面，內容在下面捲動 */
+@media (max-width:820px){
+  .stick{position:sticky;top:0;z-index:30;margin:-16px -14px 12px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;background:transparent;transition:box-shadow .2s,transform .25s ease}
+  .stick.sh{background:rgba(246,242,232,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .stick.up{transform:translateY(calc(-1 * var(--mh, 0px)))}
+  .stick.up .mtop{visibility:hidden}
+  .stick .mtop{margin:0 0 8px}
+  .stick .tabs{margin-bottom:0}
+  .stick.sh{box-shadow:0 4px 12px rgba(60,50,30,.08)}
+}
+@media (min-width:821px){ .stick{position:sticky;top:0;z-index:30;background:var(--bg);margin:-26px -30px 16px;padding:18px 30px 10px} .stick .tabs{margin-bottom:0} .stick.sh{box-shadow:0 4px 12px rgba(60,50,30,.06)} }
 </style>
 </head>
 <body>
@@ -1058,6 +1070,11 @@ let _qPos = null;
 const _scroller = el => { for (let x = el && el.parentElement; x && x !== document.body; x = x.parentElement){ const o = getComputedStyle(x).overflowY; if ((o === 'auto' || o === 'scroll') && x.scrollHeight > x.clientHeight) return x; } return document.scrollingElement; };
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-qr],[data-qc]'); _qPos = b ? {sel:b.dataset.qr ? `[data-qr="${b.dataset.qr}"]` : `[data-qc="${b.dataset.qc}"]`, y:b.getBoundingClientRect().top, sc:_scroller(b), box:b.closest('.ov,#main')} : null; }, true);
 document.addEventListener('click', () => { const q = _qPos; _qPos = null; if (!q || !q.box) return; placeKids(q.box); const nb = q.box.querySelector(q.sel); if (nb && q.sc){ const d = nb.getBoundingClientRect().top - q.y; if (Math.abs(d) > 1) q.sc.scrollTop += d; } });
+let _lastY = 0;
+window.addEventListener('scroll', () => { const st = document.querySelector('.stick'); if (!st) return; const y = scrollY; st.classList.toggle('sh', y > 4);
+  if (innerWidth <= 820){ const mt = st.querySelector('.mtop'); const tb = st.querySelector('.tabs'); if (mt) st.style.setProperty('--mh', (tb ? mt.offsetHeight + 8 : st.offsetHeight) + 'px');
+    if (y > _lastY + 6 && y > 80) st.classList.add('up'); else if (y < _lastY - 6 || y < 40) st.classList.remove('up'); }
+  if (Math.abs(y - _lastY) > 6) _lastY = y; }, {passive:true});
 function _bsWatch(){ for (const id of ['main', 'modalRoot']){ const el = document.getElementById(id); if (el) _bsObs.observe(el, {childList:true, subtree:true}); } }
 setTimeout(() => { breakSentences(document.getElementById('main')); _bsWatch(); }, 0);
 function openModal(title, body, {wide=false, foot='', onMount=null} = {}){
@@ -1239,7 +1256,7 @@ function render(){
   const views = {pools:vPools, daily:vDaily, month:vMonth, fixed:vFixed, cards:() => vMoney('cards'), funds:() => vMoney('funds'), recurring:vFixed, wishlist:vWishlist, overview:vOverview, ledger:vLedger, meals:vMeals, money:vMoney, budget:vBudget, shared:vShared, prices:vPrices, restock:vRestock, points:() => `<div class="head"><div><h1>點數</h1><div class="sub">LINE Points、信用卡紅利、各家會員點數</div></div></div>${pointsCard()}`, members:() => `<div class="head"><div><h1>會員條碼</h1><div class="sub">結帳時點一下就能出示條碼</div></div></div>${memberCard()}`, online:() => `<div class="head"><div><h1>網購會員</h1><div class="sub">記在哪些網站有帳號、用什麼方式登入（不記密碼）</div></div></div>${onlineCard()}`, benefits:vBenefits, analysis:vAnalysis, review:vReview, yearly:vYearly, config:vConfig};
   const mtop = `<div class="mtop"><b>我的記帳本</b><span class="sp"></span><button type="button" class="mtopbtn" data-act="guide" aria-label="使用指南">？ 指南</button><a href="#config" class="${p === 'config' ? 'on' : ''}" aria-label="設定">⚙ 設定</a></div>`;
   const tabs = grp && grp[3].length > 1 ? `<div class="tabs">${grp[3].map(([k, n]) => `<a href="#${k}" class="${k === p ? 'on' : ''}"><span class="tl">${n}</span><span class="ts">${TAB_SHORT[k] || n}</span>${navBadge(k)}</a>`).join('')}</div>` : '';
-  try { main.innerHTML = mtop + banner + tabs + views[p](); if (p === 'config') cfgFold(main); }
+  try { main.innerHTML = `<div class="stick">${mtop}${tabs}</div>` + banner + views[p](); if (p === 'config') cfgFold(main); }
   catch(e){ console.error(e); main.innerHTML = '<div class="card">畫面產生錯誤：' + esc(e.message) + '</div>'; }
   Object.entries(keep).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
   MODAL_STACK.forEach(ov => { if (!ov._refresh) return; const b = ov.querySelector('[data-cfgbody]'); if (!b) return; const ae = document.activeElement; let key = null;
@@ -2324,7 +2341,7 @@ function looksCard(){
   return `<div class="card" style="margin:0 0 16px"><h2>外觀</h2>
     <div class="sub" style="margin-bottom:8px">風格</div>
     <div class="thpick" style="margin-bottom:14px">
-      <button type="button" data-act="setTheme" data-v="paper" class="${th === 'paper' ? 'on' : ''}"><div class="sw" style="background-color:#F6F2E8;background-image:linear-gradient(90deg,rgba(145,173,112,.18) 50%,transparent 50%),linear-gradient(rgba(145,173,112,.18) 50%,transparent 50%);background-size:20px 20px"></div><b>手帳格紋</b><div class="sub">米白紙色、綠色格紋，手繪小點綴</div></button>
+      <button type="button" data-act="setTheme" data-v="paper" class="${th === 'paper' ? 'on' : ''}"><div class="sw" style="background-color:#F6F2E8;background-image:linear-gradient(90deg,rgba(145,173,112,.18) 50%,transparent 50%),linear-gradient(rgba(145,173,112,.18) 50%,transparent 50%);background-size:20px 20px"></div><b>手帳格紋</b><div class="sub">米白紙色、格紋背景，手繪小點綴</div></button>
       <button type="button" data-act="setTheme" data-v="classic" class="${th === 'classic' ? 'on' : ''}"><div class="sw" style="background:#f5f3ee"></div><b>經典</b><div class="sub">乾淨素色，每一頁有自己的淡底色</div></button></div>
     <div class="sub" style="margin-bottom:8px">主色（按鈕、選中、進度條）</div>
     <div class="acpick" style="margin-bottom:14px">${ACCENTS.map(([k, n, c]) => `<button type="button" data-act="setAccent" data-v="${k}" class="${(C.settings.accent || 'sage') === k ? 'on' : ''}"><i style="background:${c}"></i><span>${n}</span></button>`).join('')}</div>
