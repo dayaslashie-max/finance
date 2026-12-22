@@ -423,7 +423,11 @@ body[data-page=daily] #fab{bottom:118px}
 .ovhero .bar{height:10px}
 .ovhero .hrow{display:flex;gap:8px;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--muted)}
 .ovhero .hrow b{color:var(--ink);font-weight:600}
-.eyeb{border:0;background:var(--soft);border-radius:99px;padding:4px 10px;font-size:14px;cursor:pointer;color:inherit}
+.eyeb{border:0;background:var(--soft);border-radius:99px;padding:6px 9px;font-size:14px;cursor:pointer;color:inherit;display:inline-flex;align-items:center}
+.mtopbtn,.mtop a{display:inline-flex!important;align-items:center;gap:4px}
+.mtop .eyeb{margin-right:4px}
+input[type=search]#fq{padding-left:36px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%238a8278' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E") no-repeat 12px center}
+.syncdot{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);margin-right:6px}
 /* 藏金額：模糊總額，單筆消費照常顯示 */
 body.hidem .sens, body.hidem .stat .v, body.hidem[data-pg=money] .it .a, body.hidem .spendc .num, body.hidem .senscard .num{color:transparent!important;position:relative;-webkit-user-select:none;user-select:none}
 body.hidem .sens::after, body.hidem .stat .v::after, body.hidem .spendc .num::after, body.hidem .senscard .num::after{content:'$***';position:absolute;left:0;top:0;color:var(--ink);white-space:nowrap}
@@ -439,6 +443,19 @@ details.sec>summary::-webkit-details-marker{display:none}
 details.sec>summary .fchev{transition:transform .2s;color:var(--muted);font-style:normal}
 details.sec[open]>summary .fchev{transform:rotate(90deg)}
 details.sec:not([open])>summary{margin-bottom:0!important}
+.mbcar{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:0}
+.mbcar::-webkit-scrollbar{display:none}
+.mbslide{flex:0 0 100%;scroll-snap-align:center;padding:0 2px;box-sizing:border-box}
+.mbchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 10px;margin:0 -2px}
+.mbchips::-webkit-scrollbar{display:none}
+.mbchips button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.mbchips button.on{background:var(--accent-btn);border-color:var(--accent-btn);color:#fff;font-weight:600}
+details.cosec{border-top:1px solid var(--line)}
+details.cosec:first-child{border-top:0}
+details.cosec>summary::-webkit-details-marker{display:none}
+details.cosec>summary .fchev{transition:transform .2s;color:var(--muted);font-style:normal}
+details.cosec[open]>summary .fchev{transform:rotate(90deg)}
+details.cosec[open]{padding-bottom:10px}
 .combo{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding-bottom:2px}
 .combo::-webkit-scrollbar{display:none}
 .combo button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:13.5px;cursor:pointer;white-space:nowrap}
@@ -603,10 +620,19 @@ const CFG = window.APP_CONFIG || null;
 const KEYMODE = !!(CFG && CFG.apiUrl && /^https:\/\/script\.google(usercontent)?\.com\//.test(CFG.apiUrl));
 const SHEETS = KEYMODE || !!(CFG && CFG.clientId && CFG.sheetId && !/貼上/.test(CFG.clientId + CFG.sheetId));
 const DEV_LS = 'fb-mode';
+const UIC = (() => { const w = (d, sz = 17) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex:none">${d}</svg>`;
+  return {eye:w('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+    eyeOff:w('<path d="M3 3l18 18"/><path d="M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.9 3.6M6.4 6.5C3.9 8.2 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.6 0 3-.4 4.2-1"/><path d="M9.9 9.9a2.8 2.8 0 0 0 4.2 4.2"/>'),
+    help:w('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/>'),
+    gear:w('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+    alert:w('<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.3h.01"/>', 18),
+    x:w('<path d="M6 6l12 12M18 6L6 18"/>', 15), cloud:w('<path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.5A3.8 3.8 0 0 1 17.5 18z"/>', 15),
+    barcode:w('<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/>', 17),
+    cloudOff:w('<path d="M3 3l18 18"/><path d="M7 18a4.5 4.5 0 0 1-1.9-8.6M9.5 6.3a6 6 0 0 1 8.3 4.2A3.8 3.8 0 0 1 20 17"/>', 15)}; })();
 const HIDE_LS = 'fb-hide';
 const hideOn = () => { try { return localStorage.getItem(HIDE_LS) === '1'; } catch(e){ return false; } };
 document.body.classList.toggle('hidem', hideOn());
-const eyeBtn = () => `<button type="button" class="eyeb" data-act="eye" aria-label="${hideOn() ? '顯示金額' : '藏起金額'}">${hideOn() ? '🙈' : '👁'}</button>`;
+const eyeBtn = () => `<button type="button" class="eyeb" data-act="eye" aria-label="${hideOn() ? '顯示金額' : '藏起金額'}" title="${hideOn() ? '顯示金額' : '藏起金額'}">${hideOn() ? UIC.eyeOff : UIC.eye}</button>`;
 const LOCAL_PICK = (() => { try { return localStorage.getItem(DEV_LS) === 'local'; } catch(e){ return false; } })();
 let GAS = SHEETS && !LOCAL_PICK;
 /* ---------- Google 試算表 API（GitHub Pages 版） ---------- */
@@ -695,9 +721,12 @@ async function apiCall(fn, args, key){
 }
 if (KEYMODE){ SHEET_API.loadAll = () => apiCall('loadAll'); SHEET_API.saveBatch = ops => apiCall('saveBatch', ops); }
 async function keyStart(){
-  SH.needLogin = false; SH.loadErr = ''; dirty();
+  SH.needLogin = false; SH.loadErr = ''; const pend = pendLoad(); if (pend.length && !GOPS.length) GOPS = pend;
+  const snap = LOADED.size < COLS.length ? snapLoad() : null;
+  if (snap){ COLS.forEach(c => { S[c] = snap.data[c] || {}; LOADED.add(c); }); applyOps(GOPS); RO = !!snap.ro; document.body.classList.toggle('ro', RO); }
+  dirty();
   try { if (GOPS.length) await gFlush(); await gLoad(); }
-  catch(e){ if (e && e.code === 'NEED_LOGIN'){ toast('通行碼不對，請再確認一次', 'err'); } else { SH.loadErr = (e && e.message) || String(e); dirty(); } }
+  catch(e){ if (e && e.code === 'NEED_LOGIN'){ toast('通行碼不對，請再確認一次', 'err'); } else if (snap && isNetErr(e)){ SYNC.state = 'off'; dirty(); } else { SH.loadErr = (e && e.message) || String(e); dirty(); } }
 }
 function keyShowModal(k, title, note){
   const ov = openModal(title, `<div class="keybox">${esc(showKey(k))}</div><div class="sub" style="margin-top:10px">${note}</div>`,
@@ -729,25 +758,40 @@ document.addEventListener('click', () => {
   SH.renewing = true; shGetToken().catch(() => {}).finally(() => { SH.renewing = false; });
 }, true);
 let GOPS = [], GTIMER = null, GBUSY = null, GWAIT = [];
-function gQueue(op){ GOPS.push(op); clearTimeout(GTIMER); GTIMER = setTimeout(gFlush, 250); return new Promise(r => GWAIT.push(r)); }
+const PEND_LS = 'fb-pending', SNAP_LS = 'fb-snap';
+let SYNC = {state:'ok', retry:0, timer:null};
+function pendSave(){ if (!KEYMODE) return; try { localStorage.setItem(PEND_LS, JSON.stringify(GOPS)); } catch(e){} }
+function pendLoad(){ if (!KEYMODE) return []; try { return JSON.parse(localStorage.getItem(PEND_LS) || '[]') || []; } catch(e){ return []; } }
+let SNAP_T = null;
+function snapSave(){ if (!KEYMODE || !GAS || LOADED.size < COLS.length) return; clearTimeout(SNAP_T); SNAP_T = setTimeout(() => { try { localStorage.setItem(SNAP_LS, JSON.stringify({at:Date.now(), ro:RO, data:S})); } catch(e){} }, 800); }
+function snapLoad(){ try { const x = JSON.parse(localStorage.getItem(SNAP_LS) || 'null'); return x && x.data ? x : null; } catch(e){ return null; } }
+const applyOps = ops => { for (const o of ops){ if (!S[o.col]) S[o.col] = {}; if (o.op === 'put'){ try { S[o.col][o.id] = JSON.parse(o.json); } catch(e){} } else delete S[o.col][o.id]; } };
+const isNetErr = e => /連不到|Failed to fetch|NetworkError|Load failed|network/i.test(String(e && e.message || e));
+function syncBadge(){ if (!KEYMODE || !GAS) return ''; const n = GOPS.length;
+  if (SYNC.state === 'off') return `<span class="syncdot" title="沒有網路，記的帳先存在手機">${UIC.cloudOff}${n ? `離線・${n} 筆待同步` : '離線'}</span>`;
+  if (n || GBUSY) return `<span class="syncdot" title="正在存到試算表">${UIC.cloud}同步中</span>`; return ''; }
+window.addEventListener('online', () => { if (KEYMODE && GAS){ SYNC.retry = 0; gFlush(); } });
+function gQueue(op){ GOPS.push(op); pendSave(); snapSave(); clearTimeout(GTIMER); GTIMER = setTimeout(gFlush, 250); if (KEYMODE) return Promise.resolve(); return new Promise(r => GWAIT.push(r)); }
 async function gFlush(){
   if (GBUSY){ await GBUSY; }
   if (!GOPS.length) return;
   const ops = GOPS; GOPS = []; const waits = GWAIT; GWAIT = [];
   GBUSY = (async () => {
-    try { await gas('saveBatch', ops); }
+    try { await gas('saveBatch', ops); if (KEYMODE){ SYNC.state = 'ok'; SYNC.retry = 0; pendSave(); dirty(); } }
     catch(e){
-      if (e && e.code === 'NEED_LOGIN'){ GOPS = ops.concat(GOPS); toast('登入已過期，請按上方「重新登入」，剛才的資料會在登入後存進去', 'warn'); return; }
+      if (KEYMODE && isNetErr(e)){ GOPS = ops.concat(GOPS); pendSave(); SYNC.state = 'off'; dirty(); clearTimeout(SYNC.timer); SYNC.timer = setTimeout(() => gFlush(), Math.min(60000, 5000 * Math.pow(2, SYNC.retry++))); return; }
+      if (e && e.code === 'NEED_LOGIN'){ GOPS = ops.concat(GOPS); pendSave(); toast(KEYMODE ? '通行碼失效了，剛才的資料會在重新輸入通行碼後存進去' : '登入已過期，請按上方「重新登入」，剛才的資料會在登入後存進去', 'warn'); return; }
       toast('儲存失敗：' + (e && e.message || e) + '，已重新載入資料', 'err'); await gLoad().catch(() => {});
     }
-    finally { waits.forEach(r => r()); GBUSY = null; if (GOPS.length && !SH.needLogin) gFlush(); }
+    finally { waits.forEach(r => r()); GBUSY = null; if (KEYMODE) dirty(); if (GOPS.length && !SH.needLogin && SYNC.state !== 'off') gFlush(); }
   })();
   return GBUSY;
 }
 async function gLoad(){
   const r = await gas('loadAll');
   COLS.forEach(c => { S[c] = (r.data && r.data[c]) || {}; LOADED.add(c); });
-  RO = !r.canEdit; document.body.classList.toggle('ro', RO); dirty();
+  if (KEYMODE && GOPS.length) applyOps(GOPS);
+  RO = !r.canEdit; document.body.classList.toggle('ro', RO); if (KEYMODE){ SYNC.state = 'ok'; snapSave(); } dirty();
 }
 async function initStore(){
   if (LOCAL_PICK){ MODE = 'local'; loadLocal(); COLS.forEach(c => LOADED.add(c)); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){} dirty(); return; }
@@ -1108,6 +1152,7 @@ const _scroller = el => { for (let x = el && el.parentElement; x && x !== docume
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-qr],[data-qc]'); _qPos = b ? {sel:b.dataset.qr ? `[data-qr="${b.dataset.qr}"]` : `[data-qc="${b.dataset.qc}"]`, y:b.getBoundingClientRect().top, sc:_scroller(b), box:b.closest('.ov,#main')} : null; }, true);
 document.addEventListener('click', () => { const q = _qPos; _qPos = null; if (!q || !q.box) return; placeKids(q.box); const nb = q.box.querySelector(q.sel); if (nb && q.sc){ const d = nb.getBoundingClientRect().top - q.y; if (Math.abs(d) > 1) q.sc.scrollTop += d; } });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('summary button, summary a'); if (b && b.closest('details.sec')) e.preventDefault(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 let _lastY = 0;
 window.addEventListener('scroll', () => { const st = document.querySelector('.stick'); if (!st) return; const y = scrollY; st.classList.toggle('sh', y > 4);
   if (innerWidth <= 820){ const mt = st.querySelector('.mtop'); const tb = st.querySelector('.tabs'); if (mt) st.style.setProperty('--mh', (tb ? mt.offsetHeight + 8 : st.offsetHeight) + 'px');
@@ -1272,7 +1317,7 @@ function render(){
   document.body.dataset.ac = C.settings.accent || 'sage';
   const soonN = needsSetup() ? 0 : Object.values(S.benefit).filter(b => benefitState(b).state === 'soon').length;
   $('#bottom').innerHTML = NG.map(g => `<a href="#${g[3][0][0]}" class="${grp === g ? 'on' : ''}"><span class="ic" style="position:relative;--bg:${(ICO_C[g[0]] || ICO_C.config)[0]}">${ICO(g[0])}${g[0] === 'benefits' && soonN ? `<i class="dot">${soonN}</i>` : ''}${g[0] === 'month' && mN ? `<i class="dot">${mN}</i>` : ''}</span>${g[4] || g[1]}</a>`).join('');
-  { const sn = $('#storeNote'); if (sn && !$('#sideEye')){ const b = document.createElement('div'); b.id = 'sideEye'; b.style.cssText = 'padding:4px 14px'; sn.parentNode.insertBefore(b, sn); } const se = $('#sideEye'); if (se) se.innerHTML = eyeBtn().replace('class="eyeb"', 'class="eyeb" style="font-size:13px"').replace(/>(👁|🙈)</, (m, x) => `>${x} ${hideOn() ? '顯示金額' : '藏起金額'}<`); }
+  { const sn = $('#storeNote'); if (sn && !$('#sideEye')){ const b = document.createElement('div'); b.id = 'sideEye'; b.style.cssText = 'padding:4px 14px'; sn.parentNode.insertBefore(b, sn); } const se = $('#sideEye'); if (se) se.innerHTML = eyeBtn().replace('class="eyeb"', 'class="eyeb" style="font-size:13px"').replace(/<\/svg><\/button>$/, `</svg><span style="margin-left:6px">${hideOn() ? '顯示金額' : '藏起金額'}</span></button>`); }
   $('#storeNote').innerHTML = RO ? '● 檢視模式（只能看）' : MODE === 'cloud' ? '● 資料保存在你的 Google 試算表' : MODE === 'local' ? (LOCAL_PICK ? '● 資料存在這台裝置' : '● 資料暫存於此瀏覽器') : '';
   $('#fab').style.display = (needsSetup() || RO ? 'none' : ''); document.body.dataset.page = p;
   // 保留正在輸入的內容
@@ -1293,7 +1338,7 @@ function render(){
   if (MODE === 'local' && !LOCAL_PICK) banner = '<div class="banner">目前無法使用雲端資料庫，資料暫存在此瀏覽器。建議定期到「設定 → 資料備份」匯出備份。</div>';
   if (needsSetup()){ main.innerHTML = banner + vWelcome(); return; }
   const views = {pools:vPools, daily:vDaily, month:vMonth, fixed:vFixed, cards:() => vMoney('cards'), funds:() => vMoney('funds'), recurring:vFixed, wishlist:vWishlist, overview:vOverview, ledger:vLedger, meals:vMeals, money:vMoney, budget:vBudget, shared:vShared, prices:vPrices, restock:vRestock, points:() => `<div class="head"><div><h1>點數</h1><div class="sub">LINE Points、信用卡紅利、各家會員點數</div></div></div>${pointsCard()}`, members:() => `<div class="head"><div><h1>會員條碼</h1><div class="sub">結帳時點一下就能出示條碼</div></div></div>${memberCard()}`, online:() => `<div class="head"><div><h1>網購會員</h1><div class="sub">記在哪些網站有帳號、用什麼方式登入（不記密碼）</div></div></div>${onlineCard()}`, benefits:vBenefits, analysis:vAnalysis, review:vReview, yearly:vYearly, config:vConfig};
-  const mtop = `<div class="mtop"><b>我的記帳本</b><span class="sp"></span>${eyeBtn()}<button type="button" class="mtopbtn" data-act="guide" aria-label="使用指南">？ 指南</button><a href="#config" class="${p === 'config' ? 'on' : ''}" aria-label="設定">⚙ 設定</a></div>`;
+  const mtop = `<div class="mtop"><b>我的記帳本</b><span class="sp"></span>${syncBadge()}${feat('benefits') && C.members.some(m => m.kind !== 'online') ? `<button type="button" class="eyeb" data-act="checkout" aria-label="結帳條碼" title="結帳條碼">${UIC.barcode}</button>` : ''}${eyeBtn()}<button type="button" class="mtopbtn" data-act="guide" aria-label="使用指南">${UIC.help}指南</button><a href="#config" class="${p === 'config' ? 'on' : ''}" aria-label="設定">${UIC.gear}設定</a></div>`;
   const tabs = grp && grp[3].length > 1 ? `<div class="tabs">${grp[3].map(([k, n]) => `<a href="#${k}" class="${k === p ? 'on' : ''}"><span class="tl">${n}</span><span class="ts">${TAB_SHORT[k] || n}</span>${navBadge(k)}</a>`).join('')}</div>` : '';
   try { main.innerHTML = `<div class="stick">${mtop}${tabs}</div>` + banner + views[p](); if (p === 'config') cfgFold(main); }
   catch(e){ console.error(e); main.innerHTML = '<div class="card">畫面產生錯誤：' + esc(e.message) + '</div>'; }
@@ -2338,7 +2383,8 @@ function guideBody(){
       ['我多久買一次衛生紙？今年買了幾次某樣東西？', '「記帳」→ 明細，搜尋框打品名，期間選「今年」或「全部」，上面會顯示次數、總額、大約多久買一次。'],
     ]],
     ['手機、通行碼、家人', '手機 主畫面 App 通行碼 檢視碼 家人 只能看 登入 登出 換手機 新手機 同步 電腦 忘記 外流 別人 朋友 直接開始用 這台裝置', [
-      ['可以自己調整區塊的順序嗎？', '總覽、錢包 → 存錢、點數、會員條碼都可以。按「⇅ 調整順序」，用箭頭上下移，排好按「完成」。存錢頁的區塊也可以點標題收起來。'],
+      ['可以自己調整區塊的順序嗎？', '總覽、錢包 → 存錢、點數、會員條碼都可以。按「調整順序」，用箭頭上下移，排好按「完成」。存錢頁的區塊也可以點標題收起來。'],
+      ['結帳時要同時出示載具和會員條碼', '按頂部的條碼圖示（或條碼頁的「結帳」），上面是電子發票載具，下面是會員條碼，左右滑動換會員。兩區都可以點標題收起來。'],
       ['截圖時不想讓別人看到總金額', '按頂部的 👁，帳戶餘額、收入、還能花多少這些總額會變成 $***，單筆消費的金額照常顯示。再按一次就恢復。'],
       ['快速複製自己的銀行帳號', '帳戶的編輯畫面填「銀行代碼」和「帳號」。之後在錢包按帳號末四碼旁的複製圖示，一按就複製好；按「我的帳號」可以一次看到所有銀行。用檢視碼打開的人看不到。'],
       ['怎麼像 App 一樣從主畫面打開？', 'iPhone 用 Safari 打開網址 → 分享 →「加入主畫面」，確認「以網頁 App 打開」有開。'],
@@ -2447,7 +2493,7 @@ function vLedger(){
       ${rg === 'month' ? `<button class="btn sm" data-act="month" data-d="-1">‹</button><b>${ymLabel(UI.month)}</b><button class="btn sm" data-act="month" data-d="1">›</button>
       <button class="btn sm" data-act="monthOpen" data-m="${UI.month}">整月明細表</button><span class="sp"></span><span class="sub">收入 <b class="pos num">${money(ms.income)}</b>・支出 <b class="num">${money(ms.expense)}</b></span>` : `<b>${{'12m':'過去 12 個月', year:'今年', all:'全部期間'}[rg]}</b><span class="sp"></span><button class="lnk" data-act="rangeReset">回到按月份看</button>`}
     </div>
-    <input class="in" id="fq" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 搜尋品項或金額，例如：洗衣精、1280" value="${esc(UI.q)}" data-change="q" data-keep style="width:100%;margin-bottom:8px">
+    <input class="in" id="fq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋品項或金額，例如：洗衣精、1280" value="${esc(UI.q)}" data-change="q" data-keep style="width:100%;margin-bottom:8px">
     <div class="grid g2" style="margin-bottom:6px">
       <select class="in" data-change="fRange">${[['month','這個月'],['12m','過去 12 個月'],['year','今年'],['all','全部']].map(([k, v]) => `<option value="${k}" ${(UI.fRange || 'month') === k ? 'selected' : ''}>期間：${v}</option>`).join('')}</select>
       <select class="in" data-change="fTag"><option value="">全部標籤</option>${allTags().map(x => `<option value="${esc(x)}" ${UI.fTag === x ? 'selected' : ''}>#${esc(x)}</option>`).join('')}</select>
@@ -2524,7 +2570,7 @@ function multiBlock(t){
   const ls = (t.lines && t.lines.length) ? t.lines : [{cat:'', amt:''}, {cat:'', amt:''}];
   return `<div class="card" style="background:var(--soft);border:none;box-shadow:none;padding:12px 14px">
     <div class="sub" style="margin-bottom:8px">上面填這次付的總金額，下面每一行填一類的金額。</div>
-    ${ls.map((l, i) => `<div class="row" data-ml="${i}" style="gap:6px;margin-bottom:6px;flex-wrap:nowrap"><select class="in" style="flex:1;min-width:0">${catOptions('expense', l.cat, true, '選分類')}</select><input class="in num" type="text" inputmode="tel" placeholder="金額" value="${esc(l.amt)}" style="width:96px;flex:none"><button type="button" class="btn sm" data-mdel="${i}" aria-label="刪除這一行">✕</button></div>`).join('')}
+    ${ls.map((l, i) => `<div class="row" data-ml="${i}" style="gap:6px;margin-bottom:6px;flex-wrap:nowrap"><select class="in" style="flex:1;min-width:0">${catOptions('expense', l.cat, true, '選分類')}</select><input class="in num" type="text" inputmode="tel" placeholder="金額" value="${esc(l.amt)}" style="width:96px;flex:none"><button type="button" class="btn sm" data-mdel="${i}" aria-label="刪除這一行" style="display:inline-flex;align-items:center">${UIC.x}</button></div>`).join('')}
     <div class="row" style="margin-top:4px"><button type="button" class="btn sm" data-madd>＋ 再加一類</button><span class="sp"></span><span class="sub" id="t_mleft"></span></div></div>`;
 }
 function multiInfo(t){
@@ -3040,7 +3086,7 @@ function cfgMealsHtml(){ const st = C.settings; return `  <div class="card" styl
       ${(() => { const mt = mealTarget(s); return `<label><span class="sub">餐標・目標（理想花費）</span><input class="in num" type="number" inputmode="numeric" data-slot-ideal="${i}" value="${mt ? mt.amt : ''}" placeholder="不設"></label>
       <label><span class="sub">餐標・上限（最多花到）</span><input class="in num" type="number" inputmode="numeric" data-slot-cap="${i}" value="${mt && mt.cap > mt.amt ? mt.cap : ''}" placeholder="同目標"></label>
       <label><span class="sub">計算方式</span><select class="in" data-slot-tper="${i}">${Object.entries(TPER).map(([k, v]) => `<option value="${k}" ${(mt ? mt.per : 'day') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`; })()}
-      <div class="row" style="gap:6px;align-self:end"><button class="btn sm" data-act="slotMove" data-i="${i}" data-d="-1">↑</button><button class="btn sm" data-act="slotMove" data-i="${i}" data-d="1">↓</button><button class="btn sm dng" data-act="slotDel" data-i="${i}">刪除</button></div></div>`).join('')}
+      <div class="row" style="gap:6px;align-self:end"><button class="btn sm" data-act="slotMove" data-i="${i}" data-d="-1" aria-label="往上">${UP_ICON}</button><button class="btn sm" data-act="slotMove" data-i="${i}" data-d="1" aria-label="往下"><span style="display:block;transform:rotate(180deg)">${UP_ICON}</span></button><button class="btn sm dng" data-act="slotDel" data-i="${i}">刪除</button></div></div>`).join('')}
     ${(() => { const wk = weekendCfg(), est = mealMonthEstimate(); return `<div class="fxset" style="align-items:end">
       <label class="chk" style="grid-column:1/-1;margin:0;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-wk="on" ${wk.on ? 'checked' : ''}>假日（週六、日）不分餐，改看整天合計（例如只吃兩餐、出門吃好一點）</label>
       ${wk.on ? `<label><span class="sub">假日整天・目標</span><input class="in num" type="number" inputmode="numeric" data-wk="ideal" value="${wk.ideal || ''}"></label>
@@ -3088,7 +3134,7 @@ function cfgModal(title, fn){ const ov = openModal(title, `<div data-cfgbody>${f
 function monthTodos(){
   const now = today(), m = ymOf(now), c = comp(), out = [];
   for (const cc of c.cards){ if (cc.active === false || !(cc.billed > 0.5)) continue; const d = cc.dueIn;
-    out.push({k:'card', pri:d == null ? 50 : d <= 3 ? 0 : d <= 7 ? 10 : 40, cls:d != null && d <= 3 ? 'r' : d != null && d <= 7 ? 'w' : '', title:`繳 ${cc.name} 卡費 ${money(cc.billed)}`,
+    out.push({k:'card', days:d, pri:d == null ? 50 : d <= 3 ? 0 : d <= 7 ? 10 : 40, cls:d != null && d <= 3 ? 'r' : d != null && d <= 7 ? 'w' : '', title:`繳 ${cc.name} 卡費 ${money(cc.billed)}`,
       sub:d == null ? '' : d > 0 ? `${d} 天後到期（${mdLabel(cc.dueDate)}）` : d === 0 ? '今天到期' : `已過期 ${-d} 天`, act:`data-act="payCard" data-id="${cc.id}"`, btn:'繳款'}); }
   for (const sl of fixedSlotsList(m)){ if (fxTxs(sl, m).length) continue; const last = fixedLast(sl, m); const due = fxDue(sl, m);
     if (due && due > m + '-31') continue;
@@ -3098,7 +3144,7 @@ function monthTodos(){
   if (!RO){ const le = C.settings.lastExport; const dd = le ? dayDiff(le, now) : null; if (dd == null || dd >= 14) out.push({k:'backup', pri:36, cls:'', title:'下載一份備份檔', sub:dd == null ? '還沒有下載過，存一份在手機或電腦比較安心' : `上次下載是 ${dd} 天前`, act:'data-act="exportJson"', btn:'下載'}); }
   for (const x of recStatus(m)){ if (x.done) continue;
     if (x.r.auto){ out.push({k:'auto', pri:90, info:true, title:`${x.r.name} ${money(recNow(x.r, m))}`, sub:`${mdLabel(x.due)} 自動扣款，不用處理`}); continue; }
-    out.push({k:'rec', pri:x.overdue ? 20 : 60, cls:x.overdue ? 'w' : '', title:`${x.r.type === 'transfer' ? '' : '記 '}${x.r.name} ${money(recNow(x.r, m))}${x.r.share ? '（分攤後）' : ''}`, sub:x.overdue ? `${mdLabel(x.due)} 已到期` : `${mdLabel(x.due)} 到期`, act:`data-act="recDoOne" data-id="${x.r.id}" data-m="${m}"`, btn:'記入'}); }
+    out.push({k:'rec', days:x.due ? dayDiff(today(), x.due) : null, pri:x.overdue ? 20 : 60, cls:x.overdue ? 'w' : '', title:`${x.r.type === 'transfer' ? '' : '記 '}${x.r.name} ${money(recNow(x.r, m))}${x.r.share ? '（分攤後）' : ''}`, sub:x.overdue ? `${mdLabel(x.due)} 已到期` : `${mdLabel(x.due)} 到期`, act:`data-act="recDoOne" data-id="${x.r.id}" data-m="${m}"`, btn:'記入'}); }
   const per = {};
   const mEnd = m + '-31';
   for (const sh of Object.values(S.shared)){ const r = c.sh[sh.id]; if (!r || !(r.left > 0.5)) continue; const eff = sh.due || sh.date; if (eff > mEnd) continue; const k = sh.personId + '|' + r.dir; const o = per[k] = per[k] || {pid:sh.personId, dir:r.dir, amt:0, n:0, est:0, soon:0}; o.amt += r.left; o.n++; if (dayDiff(now, eff) <= 7) o.soon += r.left; if (sh.est) o.est++; }
@@ -3108,7 +3154,7 @@ function monthTodos(){
   for (const x of planOpen()){ if (!x.date){ if (x.kind === 'pre') out.push({k:'plan', pre:1, pri:60, cls:'', title:`預購・${x.name} ${money(x.amount)}`, sub:`到貨日未定${x.shop ? '・' + x.shop : ''}・${x.pay || ''}`, act:`data-act="planSpend" data-id="${x.id}"`, btn:'到貨付款'}); continue; } const d = dayDiff(now, x.date); if (x.date > m + '-31') continue;
     if (x.kind === 'pre'){ out.push({k:'plan', pre:1, date:x.date, mon:x.dateMode === 'month', pri:x.dateMode === 'day' && d <= 0 ? 15 : 34, cls:x.dateMode === 'day' && d <= 0 ? 'w' : '', title:`預購・${x.name} ${money(x.amount)}`, sub:`${x.dateMode === 'month' ? '這個月會到' : d > 0 ? `預計 ${mdLabel(x.date)} 到` : d === 0 ? '預計今天到' : `預計 ${mdLabel(x.date)} 到，到了嗎？`}・${x.pay || ''}`, act:`data-act="planSpend" data-id="${x.id}"`, btn:'到貨付款'}); continue; }
     out.push({k:'plan', date:x.date, pri:d <= 0 ? 15 : 32, cls:d <= 0 ? 'w' : '', title:`${x.name} ${money(x.amount)}`, sub:d > 0 ? `預計 ${d} 天後（${mdLabel(x.date)}），付錢那天按記帳` : d === 0 ? '預計今天，付完按記帳' : `預計 ${mdLabel(x.date)}，花了就按記帳，沒去就取消`, act:`data-act="planSpend" data-id="${x.id}"`, btn:'記帳'}); }
-  for (const b of btaskOpen()){ const w = btaskWhen(b); if ((!w.draw && w.d >= 0 && w.d <= 7) || (w.draw && b.draw <= now)) out.push({k:'btask', pri:w.d <= 1 ? 12 : 40, cls:!w.draw && w.d <= 1 ? 'r' : !w.draw && w.d <= 3 ? 'w' : '', title:b.name, sub:w.txt, act:`data-act="btaskStep" data-id="${b.id}"`, btn:w.draw ? '看完了' : '完成'}); }
+  for (const b of btaskOpen()){ const w = btaskWhen(b); if ((!w.draw && w.d >= 0 && w.d <= 7) || (w.draw && b.draw <= now)) out.push({k:'btask', days:w.draw ? null : w.d, pri:w.d <= 1 ? 12 : 40, cls:!w.draw && w.d <= 1 ? 'r' : !w.draw && w.d <= 3 ? 'w' : '', title:b.name, sub:w.txt, act:`data-act="btaskStep" data-id="${b.id}"`, btn:w.draw ? '看完了' : '完成'}); }
   { const iv = invoiceTodo(); if (iv) out.push(iv); }
   const rd = C.settings.remindDays || 7;
   if (feat('wishlist')) for (const w of Object.values(S.wish)){ if ((w.status || 'waiting') !== 'waiting' || !w.waitSale || !w.saleDate) continue; const d = dayDiff(now, w.saleDate); if (d > rd || d < -14) continue;
@@ -3117,14 +3163,15 @@ function monthTodos(){
     out.push({k:'sale', left:d, pri:d <= 0 ? 24 : 44, cls:'', title:`${x.saleNote || '優惠檔期'}${d > 0 ? ` ${d} 天後開始` : d === 0 ? '今天開始' : '開始了'}`, sub:`要補：${x.name}${x.target ? '・目標 ' + money(x.target) : ''}`, act:`data-act="rsOpen" data-id="${x.id}"`, btn:'看看'}); }
   if (feat('restock')) for (const x of C.restock){ const st = rsState(x); if (!st.next || (x.snooze && x.snooze > today()) || st.left > rd) continue; out.push({k:'restock', left:st.left, pri:st.left <= 0 ? 20 : 42, cls:st.left <= 0 ? 'w' : '', title:`補貨・${x.name}`, sub:(st.left < 0 ? `該補了（上次 ${mdLabel(st.last)}）` : st.left === 0 ? '今天差不多該補了' : `${st.left} 天後差不多要補`) + (x.waitSale ? `・等${x.saleNote || '特價'}${x.target ? ' ' + money(x.target) : ''}` : ''), act:`data-act="rsOpen" data-id="${x.id}"`, btn:'看看'}); }
   for (const a of C.accounts) if (accLow(a)){ const x = c.A[a.id] || {bal:0}; out.push({k:'low', pri:a.main ? 3 : 18, cls:'r', title:`${a.name} 只剩 ${amt(x.bal, a.currency)}`, sub:`低於你設定的 ${amt(a.minBal, a.currency)}`, go:'money'}); }
-  if (feat('benefits')) for (const x of C.points){ if (!x.expiry || !(+x.balance > 0)) continue; const d = dayDiff(now, x.expiry); if (d >= 0 && d <= rd) out.push({k:'point', pri:d <= 1 ? 9 : 40, cls:d <= 3 ? 'w' : '', title:`${x.name} ${(+x.balance).toLocaleString()} 點${d === 0 ? '今天到期' : ` ${d} 天後到期`}`, sub:'記得用掉', go:'points'}); }
-  if (feat('benefits')) for (const b of Object.values(S.benefit)){ const st = benefitState(b); if (st.state === 'soon') out.push({k:'coupon', pri:st.left <= 1 ? 8 : 40, cls:st.left <= 3 ? 'w' : '', title:`${b.name} ${st.left === 0 ? '今天到期' : st.left + ' 天後到期'}`, sub:[b.type, b.platform].filter(Boolean).join('・'), go:'benefits'}); }
+  if (feat('benefits')) for (const x of C.points){ if (!x.expiry || !(+x.balance > 0)) continue; const d = dayDiff(now, x.expiry); if (d >= 0 && d <= rd) out.push({k:'point', days:d, pri:d <= 1 ? 9 : 40, cls:d <= 3 ? 'w' : '', title:`${x.name} ${(+x.balance).toLocaleString()} 點${d === 0 ? '今天到期' : ` ${d} 天後到期`}`, sub:'記得用掉', go:'points'}); }
+  if (feat('benefits')) for (const b of Object.values(S.benefit)){ const st = benefitState(b); if (st.state === 'soon') out.push({k:'coupon', days:st.left, pri:st.left <= 1 ? 8 : 40, cls:st.left <= 3 ? 'w' : '', title:`${b.name} ${st.left === 0 ? '今天到期' : st.left + ' 天後到期'}`, sub:[b.type, b.platform].filter(Boolean).join('・'), go:'benefits'}); }
   for (const x of todoOpen()){ const w = todoInfo(x); if (x.due && x.due > m + '-31' && w.d > 7) continue; const [bt, act] = todoBtn(x);
-    out.push({k:'todo', pri:w.cls === 'r' ? 4 : w.cls === 'w' ? 16 : 42, cls:w.cls, title:x.name + (x.amount ? ' ' + money(x.amount) : ''), sub:w.txt, act, btn:bt}); }
+    out.push({k:'todo', days:x.due ? dayDiff(today(), x.due) : null, pri:w.cls === 'r' ? 4 : w.cls === 'w' ? 16 : 42, cls:w.cls, title:x.name + (x.amount ? ' ' + money(x.amount) : ''), sub:w.txt, act, btn:bt}); }
   { const bs = budgetSum(m);
     if (bs.totalOver) out.push({k:'budget', pri:20, cls:'r', title:`本月總預算超支 ${money(-bs.left)}`, sub:(bs.over.length ? bs.overTxt + '・' : '') + '點這裡看預算', go:'budget'});
     else if (bs.over.length) out.push({k:'budget', pri:70, info:true, title:`本月整體還在預算內，總預算剩 ${money(bs.left)}`, sub:bs.overTxt + '・點這裡看預算', go:'budget'}); }
-  return out.sort((a, b) => a.pri - b.pri);
+  const dk = x => { const v = x.days ?? (typeof x.due === 'number' ? x.due : null) ?? (x.left != null ? x.left : null) ?? (x.date && !x.mon ? dayDiff(today(), x.date) : null); return v == null || isNaN(v) ? (x.cls === 'r' ? -1e6 : 1e6) : v; };
+  return out.sort((a, b) => dk(a) - dk(b) || a.pri - b.pri);
 }
 function todoRow(x){
   return `<div class="it todo ${x.cls || ''}" ${x.go ? `data-go="${x.go}"` : ''}><i class="tdot ${x.info ? 'i' : x.cls || ''}"></i><div class="t"><b>${esc(x.title)}</b>${x.sub ? `<div class="sub ${x.cls === 'r' ? 'neg' : ''}">${esc(x.sub)}</div>` : ''}</div>${x.btn && !RO ? `<button class="btn sm ${x.cls === 'r' ? 'pri' : ''}" ${x.act}>${x.btn}</button>` : ''}</div>`;
@@ -3144,11 +3191,8 @@ function vMonth(){
   if (UI.wiz != null) return vWizard(todos);
   const act = todos.filter(x => !x.info), info = todos.filter(x => x.info);
   const doneFixed = fixedSlotsList(m).filter(sl => fxTxs(sl, m).length), doneRec = recStatus(m).filter(x => x.done);
-  return `<div class="head"><div><h1>本月待辦</h1><div class="sub">${ymLabel(m)}要處理的事，快到期的排最上面。處理完會自動消失。</div></div>${RO ? '' : '<button class="btn pri" data-act="wizStart">一項一項處理</button>'}</div>
-  <div class="card">${act.length ? `<div class="row" style="margin-bottom:4px"><b style="font-weight:500">還有 ${act.length} 件</b></div><div class="list">${act.map(todoRow).join('')}</div>` : '<div class="empty">這個月的事都處理好了</div>'}</div>
-  ${myTodoCard()}
-  ${plansCard()}
-  ${info.length ? `<div class="card"><h2>知道就好</h2><div class="list">${info.map(todoRow).join('')}</div></div>` : ''}
+  return `<div class="head"><div><h1>本月待辦</h1><div class="sub">${ymLabel(m)}要處理的事，越快到期排越上面，沒有期限的在最下面。</div></div>${RO ? '' : '<button class="btn pri" data-act="wizStart">一項一項處理</button>'}</div>
+  ${secRender('month', {todo:`<div class="card">${act.length ? `<div class="row" style="margin-bottom:4px"><b style="font-weight:500">還有 ${act.length} 件</b></div><div class="list">${act.map(todoRow).join('')}</div>` : '<div class="empty">這個月的事都處理好了</div>'}</div>`, mine:myTodoCard(), plans:plansCard(), info:info.length ? `<div class="card"><h2>知道就好</h2><div class="list">${info.map(todoRow).join('')}</div></div>` : ''})}
   ${doneFixed.length + doneRec.length ? `<details class="card"><summary style="cursor:pointer"><b style="font-weight:500">已完成 ${doneFixed.length + doneRec.length} 件</b></summary><div class="list" style="margin-top:8px">${doneFixed.map(sl => `<div class="it" data-go="fixed"><i class="tdot ok"></i><div class="t">${esc(sl.name)}<div class="sub">${money(fxTxs(sl, m).reduce((x, t) => x + (t.twd || 0), 0))}</div></div></div>`).join('')}${doneRec.map(x => `<div class="it"><i class="tdot ok"></i><div class="t">${esc(x.r.name)}<div class="sub">${money(x.tx ? x.tx.twd : x.r.amount)}${x.r.auto ? '・自動扣款' : ''}</div></div></div>`).join('')}</div></details>` : ''}`;
 }
 function vWizard(todos){
@@ -3872,7 +3916,7 @@ function accNoModal(list){
   ov.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { const a = acc(b.dataset.cp); try { await navigator.clipboard.writeText(accNoText(a)); toast(`已複製 ${a.name} 的帳號`, 'ok'); } catch(e){ toast('無法自動複製，請長按數字複製', 'warn'); } });
 }
 // 頁面區塊：可以收合、可以自己調整上下順序
-const SEC_DEF = {funds:{order:['funds', 'pots', 'events'], open:{funds:true}}, overview:{order:['core', 'flow', 'base', 'budget', 'assets', 'recent'], flat:true, titles:{core:'本月的重點', flow:'這個月的錢去哪了？', base:'我每個月到底該花多少？', budget:'這個月有沒有超出預算？', assets:'我總共有多少？', recent:'最近紀錄'}}};
+const SEC_DEF = {month:{order:['todo', 'mine', 'plans', 'info'], flat:true, titles:{todo:'這個月要處理的事', mine:'我的待辦', plans:'計畫要花的錢', info:'知道就好'}}, funds:{order:['funds', 'pots', 'events'], open:{funds:true}}, overview:{order:['core', 'flow', 'base', 'budget', 'assets', 'recent'], flat:true, titles:{core:'本月的重點', flow:'這個月的錢去哪了？', base:'我每個月到底該花多少？', budget:'這個月有沒有超出預算？', assets:'我總共有多少？', recent:'最近紀錄'}}};
 const UP_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M6 15l6-6 6 6"/></svg>';
 const SORT_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>';
 const byOrd = l => l.some(x => x.ord != null) ? l.map((x, i) => [x, i]).sort((a, b) => (a[0].ord ?? 9999 + a[1]) - (b[0].ord ?? 9999 + b[1])).map(z => z[0]) : l;
@@ -4479,6 +4523,28 @@ function barcodeSvg(code, fmt, h = 120){
   } catch(e){ return `<div class="sub neg">${esc(e.message)}</div>`; }
 }
 const FMT_LABEL = {auto:'自動判斷', code128:'Code 128（一般會員卡）', code39:'Code 39（電子發票手機條碼）', ean13:'EAN-13（13 碼數字）'};
+const isCarrier = m => /^\//.test(m.code || '') || /載具|手機條碼/.test(m.name || '');
+function checkoutShow(){
+  const ms = byOrd(C.members.filter(m => m.kind !== 'online').slice().sort((a, b) => (b.uses || 0) - (a.uses || 0) || (a.name < b.name ? -1 : 1)));
+  const car = ms.filter(isCarrier), mem = ms.filter(m => !isCarrier(m));
+  if (!ms.length) return toast('還沒有條碼，到「優惠 → 條碼」新增', 'warn');
+  const card = m => `<div style="background:#fff;padding:14px 10px 10px;border-radius:12px">${barcodeSvg(m.code, m.fmt, 110)}<div style="text-align:center;font:600 19px/1.4 ui-monospace,Menlo,monospace;letter-spacing:2px;color:#000;margin-top:8px;word-break:break-all">${esc(m.code)}</div></div>`;
+  const sec = (k, title, body, open) => `<details class="cosec" data-fold="co-${k}" ${foldOpen('co-' + k, open) ? 'open' : ''}><summary class="row" style="cursor:pointer;list-style:none;padding:8px 2px"><b style="font-weight:600">${title}</b><span class="sp"></span><i class="fchev" aria-hidden="true">›</i></summary>${body}</details>`;
+  const carBody = car.length ? (car.length === 1 ? card(car[0]) : car.map(m => `<div class="sub" style="margin:6px 0 4px">${esc(m.name)}</div>${card(m)}`).join('')) : '<div class="sub" style="padding:4px 2px 8px">還沒有載具。到「優惠 → 條碼」新增時選「電子發票載具」。</div>';
+  const memBody = mem.length ? `${mem.length > 1 ? `<div class="mbchips">${mem.map((m, i) => `<button type="button" data-dot="${i}" class="${i ? '' : 'on'}">${esc(m.name)}</button>`).join('')}</div>` : ''}<div class="mbcar">${mem.map(m => `<div class="mbslide" data-id="${m.id}"><div class="sub" style="text-align:center;margin-bottom:6px"><b style="color:var(--ink);font-weight:600">${esc(m.name)}</b>${m.note ? '・' + esc(m.note) : ''}</div>${card(m)}</div>`).join('')}</div>
+    ${mem.length > 1 ? `<div class="sub" style="text-align:center;margin-top:6px">點上面的店名，或左右滑動</div>` : ''}` : '<div class="sub" style="padding:4px 2px 8px">還沒有會員條碼。</div>';
+  const ov = openModal('結帳條碼', sec('car', '電子發票載具', carBody, true) + sec('mem', '會員', memBody, true) + '<div class="sub" style="margin-top:10px">把螢幕亮度調高比較好掃。</div>',
+    {foot:'<button class="btn" data-go2="members">管理條碼</button><span class="sp"></span><button class="btn pri" data-close>完成</button>'});
+  ov.querySelector('[data-go2]').onclick = () => { closeModal(ov); location.hash = '#members'; };
+  const car0 = ov.querySelector('.mbcar'); const dots = [...ov.querySelectorAll('[data-dot]')]; const chips = ov.querySelector('.mbchips'); let last = 0;
+  if (car0){ const idx = () => Math.round(car0.scrollLeft / Math.max(1, car0.clientWidth));
+    const mark = i => { dots.forEach((d, j) => d.classList.toggle('on', j === i)); const d = dots[i]; if (d && chips) chips.scrollTo({left:d.offsetLeft - (chips.clientWidth - d.offsetWidth) / 2, behavior:'smooth'}); };
+    car0.addEventListener('scroll', () => { const i = idx(); if (i === last) return; last = i; mark(i); }, {passive:true});
+    dots.forEach(d => d.onclick = () => { const i = +d.dataset.dot; car0.scrollTo({left:i * car0.clientWidth, behavior:'smooth'}); }); }
+  let counted = false;
+  const count = () => { if (RO || counted) return; counted = true; const used = new Set([...car.map(m => m.id), ...(mem[last] ? [mem[last].id] : [])]); saveItems('members', C.members.map(x => used.has(x.id) ? {...x, uses:(x.uses || 0) + 1, lastUsed:Date.now()} : x)); };
+  ov.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', count, true));
+}
 function memberShow(id){
   const m = C.members.find(x => x.id === id); if (!m) return;
   const ov = openModal(esc(m.name), `<div style="background:#fff;padding:18px 10px;border-radius:12px">${barcodeSvg(m.code, m.fmt, 150)}
@@ -4518,7 +4584,7 @@ function memberModal(id){
 }
 function memberCard(){
   const list = byOrd(C.members.filter(m => m.kind !== 'online').slice().sort((a, b) => (b.uses || 0) - (a.uses || 0) || (a.name < b.name ? -1 : 1)));
-  return `<div class="card"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">會員條碼</h2><span class="sub">${list.some(x => x.ord != null) ? '照你排的順序' : '常用的排前面'}</span><span class="sp"></span>${RO || list.length < 2 ? '' : itSortBtn('members')}<button class="btn sm" data-act="newMember">＋ 新增</button></div>
+  return `<div class="card"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">會員條碼</h2>${list.length ? `<button class="btn sm pri" data-act="checkout" style="margin-left:8px;display:inline-flex;align-items:center;gap:4px">${UIC.barcode}結帳</button>` : ''}<span class="sub">${list.some(x => x.ord != null) ? '照你排的順序' : '常用的排前面'}</span><span class="sp"></span>${RO || list.length < 2 ? '' : itSortBtn('members')}<button class="btn sm" data-act="newMember">＋ 新增</button></div>
     ${UI.itSort === 'members' ? itSortList('members', list) : list.length ? `<div class="mbgrid">${list.map(m => `<button class="mbtile" data-act="showMember" data-id="${m.id}"><b>${esc(m.name)}</b><span class="sub num">${esc(m.code.length > 6 ? '…' + m.code.slice(-6) : m.code)}</span></button>`).join('')}</div>` : '<div class="sub">常用的會員卡、手機載具放這裡，結帳時點一下就能掃。</div>'}</div>
 `;
 }
@@ -4574,7 +4640,7 @@ function vBenefits(){
     <div class="a ${x.state === 'soon' ? 'neg' : 'muted'}" style="font-weight:500;font-size:13px">${x.state === 'used' ? '已使用' : x.state === 'expired' ? '已過期' : b.expiry ? (x.left === 0 ? '今天到期' : `剩 ${x.left} 天`) + `<div class="sub">${b.expiry}</div>` : '無期限'}</div>
     ${x.state === 'active' || x.state === 'soon' ? `${/點/.test(b.type) ? `<button class="btn sm" data-act="benefitValue" data-id="${b.id}">更新</button>` : ''}<button class="btn sm" data-act="benefitUse" data-id="${b.id}">已使用</button>` : ''}</div>`; };
   return `<div class="head"><div><h1>優惠與點數</h1><div class="sub">優惠券、點數、購物金不列入資產；到期前 ${C.settings.remindDays} 天以紅色提醒</div></div><button class="btn pri" data-act="newBenefit">＋ 新增優惠</button></div>
-  ${soon ? `<div class="card" style="border-color:#efc9c2;background:#fffaf9"><h2 class="neg">⚠ 快到期了（${soon} 項）</h2><div class="list">${active.filter(x => x.state === 'soon').map(row).join('')}</div></div>` : ''}
+  ${soon ? `<div class="card" style="border-color:#efc9c2;background:#fffaf9"><h2 class="neg" style="display:flex;align-items:center;gap:6px">${UIC.alert}快到期了（${soon} 項）</h2><div class="list">${active.filter(x => x.state === 'soon').map(row).join('')}</div></div>` : ''}
   ${btaskCard()}
   <div class="grid g3" style="margin-bottom:16px"><div class="stat"><div class="k">可使用</div><div class="v">${active.length} 項</div></div><div class="stat"><div class="k">即將到期</div><div class="v ${soon ? 'neg' : ''}">${soon} 項</div></div><div class="stat"><div class="k">歷史（已使用／過期）</div><div class="v">${hist.length} 項</div></div></div>
   <div class="card"><h2>其他待使用的優惠</h2><div class="list">${active.filter(x => x.state !== 'soon').map(row).join('') || '<div class="empty">目前沒有待使用的優惠</div>'}</div></div>
@@ -5480,7 +5546,7 @@ const ACTIONS = {
     keyShowModal(k, '家人檢視碼', '把這組碼和記帳本網址給家人。<br>他們輸入後只能看，不能修改。<br>不想讓他們看時，按「停用檢視碼」。');
   }),
   keyViewOff: el => busy(el, async () => { if (!await confirmBox('停用後，用檢視碼打開的人就看不到了。', '停用')) return; try { await apiCall('setViewKey', ''); toast('已停用檢視碼', 'ok'); } catch(e){ toast(e.message, 'err'); } }),
-  keyOut: el => busy(el, async () => { if (!await confirmBox('這台裝置會登出，要再輸入通行碼才能打開。<br>資料不會不見。', '登出', false)) return; setKey(''); location.reload(); }),
+  keyOut: el => busy(el, async () => { if (!await confirmBox('這台裝置會登出，要再輸入通行碼才能打開。<br>資料不會不見。', '登出', false)) return; setKey(''); try { localStorage.removeItem(SNAP_LS); localStorage.removeItem(PEND_LS); } catch(e){} location.reload(); }),
   gLogin: el => busy(el, async () => {
     try { await shGetToken(); } catch(e){ return toast(e.message, 'err'); }
     try { if (GOPS.length) await gFlush(); await gLoad(); } catch(e){ toast('讀取資料失敗：' + (e && e.message || e), 'err'); }
@@ -5499,6 +5565,7 @@ const ACTIONS = {
   jobAdd: () => { const cfg = salaryCfg(); const js = jobsRaw(cfg); js.push({id:uid(), from:ymOf(today()), gross:'', name:''}); busy(null, () => saveSettings({salary:jobsSync({...cfg, jobs:js})})); },
   jobDel: async el => { const cfg = salaryCfg(); const js = jobsRaw(cfg); const j = js[+el.dataset.i]; if (!j) return; if (j.gross && !await confirmBox(`刪除「${esc(j.name || (j.from || '') + ' 的工作')}」？<br>那段時間的薪水會改用其他工作的月薪來算。`, '刪除')) return; js.splice(+el.dataset.i, 1); busy(null, () => saveSettings({salary:jobsSync({...cfg, jobs:js})})); },
   accNo: el => accNoModal([acc(el.dataset.id)]), accCopy: el => accCopy(acc(el.dataset.id)), accNos: () => accNoModal(C.accounts.filter(a => a.active !== false && a.type !== 'credit')),
+  checkout: () => checkoutShow(),
   eye: () => { const on = !hideOn(); try { localStorage.setItem(HIDE_LS, on ? '1' : '0'); } catch(e){} document.body.classList.toggle('hidem', on); toast(on ? '總額已經藏起來，截圖不會露出來' : '金額已顯示'); render(); },
   budgetEdit: () => budgetsModal(),
   itSort: el => { UI.itSort = el.dataset.k || ''; render(); },
