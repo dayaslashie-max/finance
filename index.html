@@ -456,6 +456,12 @@ details.cosec>summary::-webkit-details-marker{display:none}
 details.cosec>summary .fchev{transition:transform .2s;color:var(--muted);font-style:normal}
 details.cosec[open]>summary .fchev{transform:rotate(90deg)}
 details.cosec[open]{padding-bottom:10px}
+.andet{margin:-4px 0 10px 22px;padding:6px 0 4px 10px;border-left:2px solid var(--line)}
+.anl{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px;cursor:pointer}
+.anl+.anl{border-top:1px dashed var(--line)}
+.anlt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anchev{transition:transform .2s;color:var(--muted);font-style:normal}
+.anchev.on{transform:rotate(90deg)}
 .combo{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding-bottom:2px}
 .combo::-webkit-scrollbar{display:none}
 .combo button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:13.5px;cursor:pointer;white-space:nowrap}
@@ -869,6 +875,17 @@ const tagTxt = list => (list || []).map(x => '#' + x).join(' ');
 function allTags(){ const set = new Set(C.settings.tags || []); for (const t of Object.values(S.tx)) (t.tags || []).forEach(x => set.add(x)); for (const x of Object.values(S.shared)) (x.tags || []).forEach(y => set.add(y)); for (const h of Object.values(S.hist)) (h.rows || []).forEach(r => (r.tags || []).forEach(y => set.add(y))); return [...set]; }
 function catDesc(id){ const out = new Set([id]); let grew = true; while (grew){ grew = false; for (const c of C.categories) if (c.parentId && out.has(c.parentId) && !out.has(c.id)){ out.add(c.id); grew = true; } } return out; }
 function isExtraInc(id){ let c = cat(id), g = 0; while (c && g++ < 10){ if (c.extra === true) return true; if (c.extra === false) return false; if (!c.parentId) return /^額外收入/.test(c.name); c = cat(c.parentId); } return false; }
+function anDetail(rid, m){
+  const its = comp().items.filter(i => i.kind === 'expense' && ymOf(i.date) === m && (rootCat(i.categoryId) || {}).id === rid && Math.abs(i.twd) > 0.004).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  const name = i => { const c = cat(i.categoryId), sub = c && c.id !== rid ? c.name : '';
+    if (i.src === 'tx'){ const t = S.tx[i.ref] || {}; return [t.note, t.note && sub && t.note.includes(sub) ? '' : sub].filter(Boolean).join('・') || sub || (c || {}).name || ''; }
+    if (i.src === 'shared'){ const sh = S.shared[i.ref] || {}; return '分攤・' + ([sh.desc, sub].filter(Boolean).join('・') || (c || {}).name || ''); }
+    return '匯入的歷史資料' + (sub ? '・' + sub : ''); };
+  const act = i => i.src === 'tx' ? `data-act="editTx" data-id="${i.ref}"` : i.src === 'shared' ? `data-act="editShared" data-id="${i.ref}"` : '';
+  const max = 40, list = its.slice(0, max);
+  return `<div class="andet">${list.map(i => `<div class="anl" ${RO ? '' : act(i)}><span class="sub num" style="min-width:38px">${+i.date.slice(5, 7)}/${+i.date.slice(8, 10)}</span><span class="anlt">${esc(name(i))}</span><b class="num sens">${money(i.twd)}</b></div>`).join('') || '<div class="sub">沒有明細</div>'}
+    <div class="row" style="padding-top:4px">${its.length > max ? `<span class="sub">還有 ${its.length - max} 筆</span>` : `<span class="sub">共 ${its.length} 筆</span>`}<span class="sp"></span><button class="btn sm ghost" data-act="anLed" data-id="${rid}">到明細頁 ›</button></div></div>`;
+}
 function rootCat(id){ let c = cat(id), g = 0; while (c && c.parentId && g++ < 10){ const p = cat(c.parentId); if (!p) break; c = p; } return c; }
 function isMealCat(id){ let c = cat(id), g = 0; while (c && g++ < 10){ if (c.isMeal) return true; c = c.parentId && cat(c.parentId); } return false; }
 
@@ -5044,8 +5061,8 @@ function vAnalysis(){
     <div class="stat"><div class="k">結餘</div><div class="v num ${ms.net < 0 && !(ms.hist && !ms.income) ? 'neg' : ''}">${ms.hist && !ms.income ? '<span class="muted">—</span>' : money(ms.net)}</div><div class="sub">${ms.income ? '儲蓄率 ' + Math.round(ms.net / ms.income * 100) + '%' : ''}</div></div>
     ${(() => { const od = otherDaily(m), op = otherDaily(addMonth(m, -1)); return `<div class="stat"><div class="k">${qt('odaily')}</div><div class="v num">${money(od.day)}</div><div class="sub">共 ${od.n} 筆 ${money(od.amt)}・上月每天 ${money(op.day)}</div><div class="sub">吃的：${ms.mealCount} 筆，平均每筆 ${money(ms.mealCount ? ms.mealTotal / ms.mealCount : 0)}</div></div>`; })()}
   </div>
-    <div class="card"><h2>${qt('pie')}</h2>${roots.length ? `<div style="margin:0 0 10px">${wcDonut(roots, roots.reduce((x, r) => x + Math.max(0, r[1]), 0))}</div><div class="list" style="margin-bottom:14px">${roots.map(([id, v], i) => `<div class="it" data-act="anLed" data-id="${id}" style="gap:10px;cursor:pointer">${wcDot(i)}<div class="t"><b style="font-weight:500">${esc((cat(id) || {}).name || '未分類')}</b></div><span class="sub">${Math.round(v / Math.max(1, roots.reduce((x, r) => x + Math.max(0, r[1]), 0)) * 1000) / 10}%</span><b class="num" style="min-width:76px;text-align:right">${money(v)}</b><span class="sub" aria-hidden="true">›</span></div>${(() => { const br = budgetRows(m).find(r => !r.nested && !r.group && r.cat.id === id); if (!br) return ''; const pc = br.avail > 0 ? Math.min(100, br.actual / br.avail * 100) : 100;
-      return `<div style="margin:-6px 0 6px 22px;padding-bottom:6px" data-act="budgetEdit"><div class="bar ${br.remain < 0 ? 'r' : pc >= 85 ? 'w' : ''}" style="height:6px"><i style="width:${pc}%"></i></div><div class="sub" style="font-size:12px;margin-top:2px">預算 ${money(br.avail)}・${br.remain < 0 ? '<span class="neg">超支 ' + money(-br.remain) + '</span>' : '剩 ' + money(br.remain)}</div></div>`; })()}`).join('')}</div><div class="sub" style="margin:-8px 0 12px">點分類可以看這個月的明細。</div><details><summary class="sub" style="cursor:pointer;margin-bottom:8px">用長條圖看</summary>` + roots.map(([id, v]) => { const c = cat(id); return `<div style="margin-bottom:9px;cursor:pointer" data-act="anCat" data-id="${id}"><div class="row" style="font-size:14px"><span>${esc(c ? c.name : '未分類')}</span>${c && !c.essential ? '<span class="tag">非必要</span>' : ''}<span class="sp"></span><span class="num">${money(v)}</span><span class="sub" style="width:42px;text-align:right">${ms.expense ? Math.round(v / ms.expense * 100) : 0}%</span></div><div class="bar"><i style="width:${v / maxR * 100}%"></i></div></div>`; }).join('') + '</details>' : '<div class="empty">本月沒有支出</div>'}</div>
+    <div class="card"><h2>${qt('pie')}</h2>${roots.length ? `<div style="margin:0 0 10px">${wcDonut(roots, roots.reduce((x, r) => x + Math.max(0, r[1]), 0))}</div><div class="list" style="margin-bottom:14px">${roots.map(([id, v], i) => `<div class="it" data-act="anOpen" data-id="${id}" style="gap:10px;cursor:pointer">${wcDot(i)}<div class="t"><b style="font-weight:500">${esc((cat(id) || {}).name || '未分類')}</b></div><span class="sub">${Math.round(v / Math.max(1, roots.reduce((x, r) => x + Math.max(0, r[1]), 0)) * 1000) / 10}%</span><b class="num" style="min-width:76px;text-align:right">${money(v)}</b><i class="fchev anchev${(UI.anOpen || {})[id] ? ' on' : ''}" aria-hidden="true">›</i></div>${(() => { const br = budgetRows(m).find(r => !r.nested && !r.group && r.cat.id === id); if (!br) return ''; const pc = br.avail > 0 ? Math.min(100, br.actual / br.avail * 100) : 100;
+      return `<div style="margin:-6px 0 6px 22px;padding-bottom:6px" data-act="budgetEdit"><div class="bar ${br.remain < 0 ? 'r' : pc >= 85 ? 'w' : ''}" style="height:6px"><i style="width:${pc}%"></i></div><div class="sub" style="font-size:12px;margin-top:2px">預算 ${money(br.avail)}・${br.remain < 0 ? '<span class="neg">超支 ' + money(-br.remain) + '</span>' : '剩 ' + money(br.remain)}</div></div>`; })()}${(UI.anOpen || {})[id] ? anDetail(id, m) : ''}`).join('')}</div><div class="sub" style="margin:-8px 0 12px">點分類就會在下面展開明細，再點一次收起來。</div><details><summary class="sub" style="cursor:pointer;margin-bottom:8px">用長條圖看</summary>` + roots.map(([id, v]) => { const c = cat(id); return `<div style="margin-bottom:9px;cursor:pointer" data-act="anCat" data-id="${id}"><div class="row" style="font-size:14px"><span>${esc(c ? c.name : '未分類')}</span>${c && !c.essential ? '<span class="tag">非必要</span>' : ''}<span class="sp"></span><span class="num">${money(v)}</span><span class="sub" style="width:42px;text-align:right">${ms.expense ? Math.round(v / ms.expense * 100) : 0}%</span></div><div class="bar"><i style="width:${v / maxR * 100}%"></i></div></div>`; }).join('') + '</details>' : '<div class="empty">本月沒有支出</div>'}</div>
   ${worthCard(ms, m)}
   ${ms.wantTop.length ? fold('an-want', '想要的花費', '金額最高的幾筆', nwBlock(ms)) : ''}
   ${fold('an-trend', '分類趨勢', '', catTrendCard())}
@@ -5575,6 +5592,7 @@ const ACTIONS = {
   itReset: el => { const k = el.dataset.k; const all = k === 'points' ? C.points : C.members; busy(null, () => saveItems(k === 'points' ? 'points' : 'members', all.map(x => { const y = {...x}; delete y.ord; return y; }))); },
   secSort: el => { UI.secSort = el.dataset.p || ''; render(); },
   secMove: el => { const pg = el.dataset.p, k = el.dataset.k, d = +el.dataset.d; const o = secOrder(pg); const i = o.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; busy(null, () => saveSettings({secOrder:{...(C.settings.secOrder || {}), [pg]:o}})); },
+  anOpen: el => { const o = UI.anOpen = UI.anOpen || {}; const id = el.dataset.id; o[id] ? delete o[id] : o[id] = 1; const y = scrollY; render(); scrollTo(0, y); },
   anLed: el => { Object.assign(UI, {fCat:el.dataset.id, month:UI.anMonth, fRange:'month', q:'', fTag:'', fAcc:'', fType:'', fNw:''}); location.hash = '#ledger'; scrollTo(0, 0); },
   anCat: el => { UI.anCat = el.dataset.id; render(); setTimeout(() => { const t = document.getElementById('catTrend'); if (t) t.scrollIntoView({behavior:'smooth', block:'start'}); }, 50); },
   benefitHist: () => { UI.benefitHist = !UI.benefitHist; render(); },
