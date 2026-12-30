@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f5f3ee; --card:#fff; --ink:#1e2226; --muted:#6c7178; --line:#e5e1d8; --soft:#efece5;
+  --bg:#F8F6F1; --card:#fff; --ink:#1e2226; --muted:#6c7178; --line:#ECE7DD; --soft:#F5F1E8;
   --accent:#91AD70; --accent-soft:#E9F0E0; --accent-ink:#56733B; --on-accent:#fff; --accent-btn:#6E8C4E; --side:#faf8f4; --warn:#a86a12; --warn-soft:#fbf1df;
   --danger:#A8483D; --danger-soft:#F6E4E0; --pos:#4F7336; --neg:#A8483D;
   --r:14px; --shadow:0 1px 2px rgba(0,0,0,.04),0 2px 10px rgba(0,0,0,.04);
@@ -227,13 +227,13 @@ body.ro .qmore,body.ro [data-act=mealMore]{display:none!important}
 body.ro #fab,body.ro [data-act=newTx],body.ro [data-act=newTxType],body.ro .qadd,body.ro [data-act=mealNone],body.ro .md [data-save],body.ro .md [data-del],body.ro [data-act^=new],body.ro [data-act=chipAdd],body.ro [data-act=chipDel],body.ro [data-act=slotAdd],body.ro [data-act=slotDel]{display:none!important}
 #fab{position:fixed;right:26px;bottom:26px;width:58px;height:58px;border-radius:50%;background:var(--accent-btn);color:var(--on-accent);border:none;font-size:30px;box-shadow:0 6px 20px rgba(110,140,78,.35);cursor:pointer;z-index:30}
 #bottom{display:none}
-body[data-pg=ledger]{--bg:#F8F1EA;--side:#FBF6F1;--soft:#F1E7DD;--line:#EADFD3}
-body[data-pg=month]{--bg:#F7F2E2;--side:#FBF8EE;--soft:#EFE7CF;--line:#E7DEC6}
-body[data-pg=money]{--bg:#EFF3E8;--side:#F5F8F0;--soft:#E3EAD9;--line:#DCE3D0}
-body[data-pg=analysis]{--bg:#ECF1F0;--side:#F3F7F6;--soft:#DFE7E6;--line:#D8E1E0}
-body[data-pg=benefits]{--bg:#F7EEF0;--side:#FBF4F5;--soft:#EFE1E4;--line:#E8D8DC}
-body[data-pg=wishlist]{--bg:#F2EFF5;--side:#F7F5F9;--soft:#E7E2EE;--line:#DFD9E8}
-body[data-pg=config]{--bg:#F3F3EE;--side:#F8F8F4}
+body[data-pg=ledger]{--bg:#FBF5EF;--side:#FDF9F5;--soft:#F7EEE5;--line:#EFE5DA}
+body[data-pg=month]{--bg:#FAF6E8;--side:#FDFAF1;--soft:#F6EFD9;--line:#EDE5CF}
+body[data-pg=money]{--bg:#F3F7EE;--side:#F8FBF4;--soft:#EAF0E2;--line:#E1E8D7}
+body[data-pg=analysis]{--bg:#F0F5F4;--side:#F6FAF9;--soft:#E6EEED;--line:#DDE6E5}
+body[data-pg=benefits]{--bg:#FAF2F4;--side:#FDF7F8;--soft:#F5E8EB;--line:#EDDFE2}
+body[data-pg=wishlist]{--bg:#F5F3F8;--side:#FAF8FC;--soft:#EEEAF4;--line:#E5E0EC}
+body[data-pg=config]{--bg:#F7F7F3;--side:#FBFBF8}
 
 .sico{width:30px;height:30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background .15s}
 .nav a .sico{opacity:.85}.nav a.on .sico{background:var(--bg);opacity:1}
@@ -290,9 +290,9 @@ body[data-pg=config]{--bg:#F3F3EE;--side:#F8F8F4}
 body.padopen{padding-bottom:260px}
 
 /* ===== 外觀：手帳格紋風（body.th-paper），可在設定切回經典 ===== */
-body.th-paper,body.th-paper[data-pg]{--bg:#F6F2E8;--side:#F9F6EE;--soft:#EEE9DB;--line:#E4DCC8;--paper:#FFFDF8;--accent2:#CC8C6E;--accent2-soft:#F7E8E0;--r:18px;--shadow:0 1px 0 rgba(80,70,40,.04),0 6px 18px -8px rgba(80,70,40,.12)}
-html:has(body.th-paper){background:#F6F2E8}
-body.th-paper{background-color:#F6F2E8;background-image:linear-gradient(90deg,rgba(145,173,112,.13) 50%,transparent 50%),linear-gradient(rgba(145,173,112,.13) 50%,transparent 50%);background-size:28px 28px}
+body.th-paper,body.th-paper[data-pg]{--bg:#F9F6EF;--side:#FCFAF5;--soft:#F6F0E3;--line:#ECE4D4;--paper:#FFFFFF;--card:#FFFFFF;--accent2:#CC8C6E;--accent2-soft:#F7E8E0;--r:18px;--shadow:0 1px 0 rgba(80,70,40,.04),0 6px 18px -8px rgba(80,70,40,.12)}
+html:has(body.th-paper){background:#F9F6EF}
+body.th-paper{background-color:#F9F6EF;background-image:linear-gradient(90deg,rgba(145,173,112,.12) 50%,transparent 50%),linear-gradient(rgba(145,173,112,.12) 50%,transparent 50%);background-size:28px 28px}
 body.th-paper .card{background:var(--paper)}
 body.th-paper .head h1{position:relative;display:inline-block}
 body.th-paper .head h1::after{content:"";position:absolute;left:-2px;right:-6px;bottom:-5px;height:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 20 2, 35 9, 55 5 S 95 3, 118 6' fill='none' stroke='%23CC8C6E' stroke-width='2.4' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E") no-repeat center/100% 100%}
@@ -565,6 +565,7 @@ const FEATS = [
   ['回顧與反思', [
     ['thanks', '謝謝自己', '月底回顧多一格，寫下這個月想謝謝自己的事', '月底回顧多一格，有幾種開頭可以點，寫一句謝謝自己的話。'],
     ['mood', '花錢時的心情', '記帳時選當下心情，看哪種心情花最多', '記一筆時多一排心情可以點（開心、普通、累、壓力大、低落、無聊），不想選也可以不選。分析頁會告訴你哪種心情下最會花錢。'],
+    ['improve', '找問題・定改善', '自動列出可以改善的地方，挑幾個來追蹤', '月底回顧最上面會列出這段期間可以改善的地方（例如飲料變多、連續超支），你挑想改的加進改善清單、設目標，之後每個月都看得到進步了沒。可以選看 1 個月到 1 年。'],
     ['bigwhy', '大筆花費回顧', '月底看大筆花費：為什麼買、值不值得', '月底回顧會列出這個月比較大筆的花費，點一下選原因（例如解決問題、犒賞自己），再選值得、還好或後悔。']]],
 ];
 const FEAT_OFF = ['pools', 'thanks', 'mood', 'bigwhy'];
@@ -1083,14 +1084,29 @@ function ccStmtModal(aid){
   };
   MM_REDRAW = draw; draw();
 }
+const AI_WHO = [['student', '學生，有在打工'], ['newjob', '剛出社會，工作一兩年'], ['worker', '上班族'], ['home', '家庭主婦／主夫，管家裡的錢'], ['free', '自由接案、收入不固定'], ['other', '其他']];
 const AI_PROMPTS = [
-  ['找出可以改的', '請根據上面我的記帳資料，找出最值得調整的 3 個地方，每個都給我一個下個月就能做到的具體做法。'],
-  ['嚴格教練', '請你扮演很嚴格但講道理的理財教練，直接指出我這段期間花錢最有問題的地方，不用客氣，但要說明原因。'],
-  ['溫柔朋友', '請你扮演溫柔的朋友，先說我這段期間做得好的地方，再用鼓勵的方式給我 2 個小建議。'],
-  ['下個月預算', '請根據上面的資料，幫我訂下個月每個分類的預算，用表格列出分類和金額，並說明為什麼這樣訂。'],
-  ['存錢與理財', '我是理財新手。請根據上面的收支，告訴我每個月大概可以存多少、緊急預備金要存多少，再用簡單的話說明可以怎麼開始理財。'],
-  ['跟之前比', '請比較這段期間和之前的差異，哪些分類變多或變少，可能的原因是什麼，要不要擔心。'],
+  ['找出可以改的地方', '請從上面的資料，找出最值得改的 3 個地方。每一個都說：為什麼值得改、這個禮拜就能做的一個小動作、大概每個月能省下多少。'],
+  ['問題先改哪一個', '上面有「記帳本找到的問題」。請幫我排先後順序：哪一個最先改最划算、為什麼。每一個給一個我做得到的小目標。'],
+  ['我改得怎麼樣', '上面有「我正在改善的事」和每個月的數字。請告訴我每一件改得怎麼樣；沒進步的，換一個更容易做到的方法；如果有一件可以先放下，也告訴我。'],
+  ['我做得好的地方', '請先告訴我這段期間做得好的地方（就算很小也算），再給我 1～2 個下一步可以試試看的小建議。'],
+  ['直接講最大的問題', '請直接告訴我這段期間最大的一個問題是什麼、為什麼是它，還有我現在第一步該做什麼。不用客套。'],
+  ['幫我訂下個月預算', '請根據上面的資料，幫我訂下個月每個分類的預算，用表格列出「分類／建議金額／跟這次比多或少」。總預算要比收入低，留一點存錢。'],
+  ['我能存多少、怎麼開始', '請根據我的收支，告訴我：每個月實際上可以存多少、緊急預備金大概要存到多少、要怎麼開始（例如另開一個帳戶自動轉帳）。用我這種收入做得到的方式說。'],
+  ['跟之前比變了什麼', '請比較這段期間和之前（或去年同期）的差異：哪些變多、哪些變少、可能是什麼原因、哪些需要注意、哪些不用擔心。'],
 ];
+const aiOn = () => !(C.settings.aiProfile || {}).off;
+const aiPre = () => aiOn() ? aiRole() + '\n\n以下是我的記帳摘要：\n\n' : '';
+function aiRole(){ const st = C.settings.aiProfile || {}; const who = (AI_WHO.find(x => x[0] === st.who) || AI_WHO[1])[1]; const tone = st.tone === 'direct' ? '說話直接一點，不用客套，重點先講。' : '說話溫和，先肯定做得好的地方，再給建議。';
+  return `請你當我的理財顧問。我是一般人，不是有錢人，身分是：${who}${st.note ? `（${st.note}）` : ''}。
+請照這些規則回答：
+1. 用國中生也聽得懂的話，不要用專業術語；真的要用，就用一句話解釋。
+2. 建議要符合台灣一般人的收入和生活，用幾百、幾千元來舉例，不要假設我有很多閒錢。
+3. 每個建議都要具體到「這個禮拜就能開始做」，並說大概可以省下或存下多少。
+4. 先顧好生活費和緊急預備金。不要推薦特定的投資商品、保險或貸款，也不要建議我借錢。
+5. ${tone}不要說教，也不要讓我覺得自己很糟。
+6. 分點回答，除非我要表格，總共不要超過 300 字。`; }
+
 function aiReportText(m){
   const ms = monthStats(m), pm = addMonth(m, -1), ps = monthStats(pm), io = incomeOf(m); const L = [];
   const pc = (a, b) => b ? `（上月 ${money(b)}，${a >= b ? '+' : '−'}${Math.abs(Math.round((a - b) / b * 100))}%）` : '';
@@ -1106,6 +1122,7 @@ function aiReportText(m){
   if (ms.wantTop.length){ L.push('', '■ 金額最高的「想要」消費'); ms.wantTop.slice(0, 5).forEach(i => { const r = i.src === 'tx' ? S.tx[i.ref] : S.shared[i.ref]; L.push(`- ${(r && (r.note || r.desc)) || catName(i.categoryId)}：${money(i.twd)}`); }); }
   if (ms.mealTotal){ L.push('', '■ 吃的'); L.push(`餐飲共 ${money(ms.mealTotal)}，${ms.mealCount} 筆，平均每筆 ${money(ms.mealCount ? ms.mealTotal / ms.mealCount : 0)}；日常餐飲每天平均 ${money(ms.dailyAvg)}`); }
   if (feat('mood')){ const md = moodStats(m + '-01', m + '-31'); if (md.rows.length){ L.push('', '■ 花錢時的心情'); md.rows.forEach(r => L.push(`- ${r.n}：${r.c} 筆，共 ${money(r.v)}，平均一筆 ${money(r.avg)}`)); } }
+  L.push(...improveLines(m, 1));
   const od = otherDaily(m); if (od.n) L.push(`不含吃的和房租水電，每天平均花 ${money(od.day)}`);
   const bs = budgetSum(m); if (bs.rows.length){ L.push('', '■ 預算'); L.push(`總預算 ${money(bs.avail)}，用了 ${money(bs.actual)}（${bs.avail ? Math.round(bs.actual / bs.avail * 100) : 0}%）`); bs.rows.filter(r => r.remain < -0.5).forEach(r => L.push(`- 超支：${r.cat ? r.cat.name : ''} 超過 ${money(-r.remain)}`)); }
   const c = comp(); L.push('', '■ 目前狀況'); L.push(`日常可用的錢 ${money(c.daily)}；存錢・預留 ${money(c.reserved)}；信用卡未繳 ${money(c.liab)}`);
@@ -1134,19 +1151,143 @@ function aiReportTextQ(q){
   if (feat('mood')){ const md = moodStats(ms0[0] + '-01', ms0[2] + '-31'); if (md.rows.length){ L.push('', '■ 花錢時的心情'); md.rows.forEach(r => L.push(`- ${r.n}：${r.c} 筆，共 ${money(r.v)}，平均一筆 ${money(r.avg)}`)); } }
   L.push('', '（金額為新台幣。不含帳號與帳戶名稱）'); return L.join('\n');
 }
+const PERIODS = [[1, '1 個月'], [2, '2 個月'], [3, '3 個月'], [6, '半年'], [12, '1 年']];
+const rangeMonths = (endM, n) => { const o = []; for (let i = n - 1; i >= 0; i--) o.push(addMonth(endM, -i)); return o; };
+const rangeLabel = (endM, n) => { const ms = rangeMonths(endM, n); return n === 1 ? ymLabel(endM) : `${ms[0].slice(0, 4) !== endM.slice(0, 4) ? ms[0].slice(0, 4) + ' 年 ' : ''}${+ms[0].slice(5)} 月～${endM.slice(0, 4)} 年 ${+endM.slice(5)} 月`; };
+function rangeExp(ms){ const set = new Set(ms); return comp().items.filter(i => i.kind === 'expense' && set.has(ymOf(i.date)) && i.twd > 0.5); }
+const leafKey = i => { if (i.meal) return mealName(i.meal); const c = cat(i.categoryId); if (c && c.parentId) return c.name; const nt = i.src === 'tx' ? ((S.tx[i.ref] || {}).note || '').trim() : ''; return nt && nt.length <= 8 ? nt : (c ? c.name : '其他'); };
+function metricVal(mt, ym){ const its = rangeExp([ym]);
+  if (mt.type === 'cat') return its.filter(i => i.categoryId === mt.id || (rootCat(i.categoryId) || {}).id === mt.id).reduce((x, i) => x + i.twd, 0);
+  if (mt.type === 'count') return its.filter(i => leafKey(i) === mt.id).length;
+  if (mt.type === 'want') return its.filter(i => (i.nw || nwDefault(i.categoryId)) === 'want').reduce((x, i) => x + i.twd, 0);
+  if (mt.type === 'mood') return its.filter(i => i.mood === mt.id).reduce((x, i) => x + i.twd, 0);
+  if (mt.type === 'impulse') return its.filter(i => i.src === 'tx' && (S.tx[i.ref] || {}).why === 'impulse').reduce((x, i) => x + i.twd, 0);
+  if (mt.type === 'total') return its.reduce((x, i) => x + i.twd, 0);
+  return null; }
+const mtFmt = (mt, v) => mt.type === 'count' ? `${Math.round(v)} 次` : money(v);
+function findIssues(endM, n){
+  const A = rangeMonths(endM, n), B = rangeMonths(addMonth(endM, -n), n), Y = rangeMonths(addMonth(endM, -12), n);
+  const ia = rangeExp(A), ib = rangeExp(B), iy = rangeExp(Y); const out = [];
+  const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null; const per = n === 1 ? '上個月' : `前 ${n} 個月`;
+  const sumBy = (its, f) => { const g = {}; its.forEach(i => { const k = f(i); if (k) g[k] = (g[k] || 0) + i.twd; }); return g; };
+  const ra = sumBy(ia, i => (rootCat(i.categoryId) || {}).id), rb = sumBy(ib, i => (rootCat(i.categoryId) || {}).id), ry = sumBy(iy, i => (rootCat(i.categoryId) || {}).id);
+  const hasB = ib.length > 3, hasY = iy.length > 3;
+  for (const [id, v] of Object.entries(ra)){ const nm = (cat(id) || {}).name || '未分類'; const mt = {type:'cat', id, name:nm};
+    if (hasB && rb[id] && v - rb[id] >= 800 * n && pct(v, rb[id]) >= 25) out.push({k:'cb' + id, score:v - rb[id], title:`${nm}比${per}多 ${pct(v, rb[id])}%`, detail:`${money(v)}，${per} ${money(rb[id])}`, mt, tgt:Math.round(rb[id] / n / 100) * 100});
+    else if (hasY && ry[id] && v - ry[id] >= 800 * n && pct(v, ry[id]) >= 25) out.push({k:'cy' + id, score:(v - ry[id]) * 0.9, title:`${nm}比去年同期多 ${pct(v, ry[id])}%`, detail:`${money(v)}，去年同期 ${money(ry[id])}`, mt, tgt:Math.round(ry[id] / n / 100) * 100}); }
+  const ca = {}, cb = {}; ia.filter(i => i.twd < 300).forEach(i => { const k = leafKey(i); (ca[k] = ca[k] || {n:0, v:0}); ca[k].n++; ca[k].v += i.twd; }); ib.filter(i => i.twd < 300).forEach(i => { const k = leafKey(i); cb[k] = (cb[k] || 0) + 1; });
+  for (const [k, o] of Object.entries(ca)){ if (o.n < 6 * n) continue; const d = cb[k] ? pct(o.n, cb[k]) : null;
+    if ((d != null && d >= 25) || o.v >= 1500 * n) out.push({k:'n' + k, score:o.v * (d != null && d >= 25 ? 0.8 : 0.5), title:`${k} ${o.n} 次${d != null && d >= 25 ? `，比${per}多 ${d}%` : ''}`, detail:`共 ${money(o.v)}，平均一筆 ${money(o.v / o.n)}`, mt:{type:'count', id:k, name:k}, tgt:Math.max(1, Math.round((cb[k] && d >= 25 ? cb[k] : o.n * 0.75) / n))}); }
+  const overM = {}; A.forEach(m => budgetRows(m).filter(r => !r.nested && r.remain < -0.5).forEach(r => { (overM[r.cat.id] = overM[r.cat.id] || {name:r.cat.name, n:0, v:0}); overM[r.cat.id].n++; overM[r.cat.id].v -= r.remain; }));
+  for (const [id, o] of Object.entries(overM)) out.push({k:'bo' + id, score:o.v + (o.n >= 2 ? 2000 : 0), title:n === 1 ? `${o.name}超支 ${money(o.v)}` : `${o.name} ${n} 個月裡有 ${o.n} 個月超支`, detail:n === 1 ? '這個月花超過預算' : `總共超過 ${money(o.v)}`, mt:{type:'cat', id, name:o.name}, tgt:Math.round(((budgetRows(endM).find(r => r.cat.id === id) || {}).avail || 0))});
+  const tot = ia.reduce((x, i) => x + i.twd, 0), want = ia.filter(i => (i.nw || nwDefault(i.categoryId)) === 'want').reduce((x, i) => x + i.twd, 0);
+  if (tot && want / tot > 0.35) out.push({k:'want', score:want * 0.4, title:`「想要」的花費佔 ${Math.round(want / tot * 100)}%`, detail:`共 ${money(want)}`, mt:{type:'want', id:'', name:'想要的花費'}, tgt:Math.round(want / n * 0.8 / 100) * 100});
+  if (feat('mood')){ const md = moodStats(A[0] + '-01', endM + '-31'); const calm = md.rows.find(r => r.k === 'calm'); md.rows.filter(r => r.k !== 'calm' && r.k !== 'happy' && r.c >= 2 && calm && r.avg > calm.avg * 1.5).forEach(r => out.push({k:'md' + r.k, score:r.v * 0.6, title:`${r.n}的時候，平均一筆是平常的 ${(r.avg / calm.avg).toFixed(1)} 倍`, detail:`${r.c} 筆，共 ${money(r.v)}`, mt:{type:'mood', id:r.k, name:r.n + '時的花費'}, tgt:Math.round(r.v / n * 0.6 / 100) * 100})); }
+  const big = bigList(A[0] + '-01', endM + '-31'); const bad = big.filter(i => (S.tx[i.ref] || {}).worth === 'bad'), imp = big.filter(i => (S.tx[i.ref] || {}).why === 'impulse');
+  if (bad.length) out.push({k:'bad', score:bad.reduce((x, i) => x + i.twd, 0), title:`${bad.length} 筆大筆花費你覺得後悔`, detail:bad.slice(0, 3).map(i => itemLabel(i)).join('、'), mt:{type:'impulse', id:'', name:'一時衝動的大筆花費'}, tgt:0});
+  else if (imp.length) out.push({k:'imp', score:imp.reduce((x, i) => x + i.twd, 0) * 0.8, title:`${imp.length} 筆大筆花費是一時衝動`, detail:`共 ${money(imp.reduce((x, i) => x + i.twd, 0))}`, mt:{type:'impulse', id:'', name:'一時衝動的大筆花費'}, tgt:0});
+  const inc = A.reduce((x, m) => x + monthStats(m).income, 0); if (inc > 0){ const sr = (inc - tot) / inc; if (sr < 0.1) out.push({k:'save', score:(0.1 - sr) * inc + 1000, title:sr < 0 ? `花的比賺的多 ${money(tot - inc)}` : `只存下收入的 ${Math.round(sr * 100)}%`, detail:`收入 ${money(inc)}、支出 ${money(tot)}`, mt:{type:'total', id:'', name:'每月總支出'}, tgt:Math.round(inc / n * 0.85 / 100) * 100}); }
+  const seen = new Set(); return out.sort((a, b) => b.score - a.score).filter(x => { const k = x.mt.type + ':' + x.mt.id; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+const improves = () => Array.isArray(C.settings.improves) ? C.settings.improves : [];
+const saveImproves = l => saveSettings({improves:l});
+function improveModal(pre = {}, ex = null){
+  const it = ex || {id:uid(), title:pre.title || '', mt:pre.mt || {type:'custom'}, target:pre.tgt ?? '', how:'', status:'active', start:ymOf(today()), createdAt:Date.now()};
+  const hasM = it.mt && it.mt.type !== 'custom'; const actN = improves().filter(x => x.status === 'active' && x.id !== it.id).length;
+  const ov = openModal(ex ? '修改改善項目' : '加到改善清單', `<label class="f"><span>想改善什麼</span><input class="in" id="im_t" value="${esc(it.title)}" placeholder="例如：少喝一點手搖飲"></label>
+    ${hasM ? `<label class="f"><span>每個月的目標（${it.mt.type === 'count' ? '最多幾次' : '最多花多少'}）</span><input class="in num" type="number" inputmode="numeric" id="im_g" value="${esc(it.target)}"><span class="sub">會自動追蹤「${esc(it.mt.name)}」每個月的${it.mt.type === 'count' ? '次數' : '金額'}${it.mt.type === 'count' && +it.target ? `，大約一週 ${Math.max(1, Math.round(+it.target / 4.3))} 次` : ''}</span></label>` : '<div class="sub" style="margin-bottom:10px">這是自己寫的項目，沒有數字可以自動追蹤。每個月底可以勾「這個月做到了」。</div>'}
+    <label class="f"><span>打算怎麼做（選填）</span><textarea class="in" id="im_h" rows="2" placeholder="例如：上班只帶水壺，週末才買一杯">${esc(it.how || '')}</textarea></label>
+    ${!ex && actN >= 3 ? `<label class="chk"><input type="checkbox" id="im_later" checked>先放「之後再改」（現在已經在改 ${actN} 件，一次改太多容易都做不好）</label>` : ''}`,
+    {foot:`${ex ? '<button class="btn dng" data-del>刪除</button>' : ''}<span class="sp"></span><button class="btn" data-close>取消</button><button class="btn pri" data-ok>儲存</button>`});
+  ov.querySelector('[data-ok]').onclick = () => busy(ov.querySelector('[data-ok]'), async () => { const t = val(ov, '#im_t').trim(); if (!t) return toast('請寫要改善什麼', 'err');
+    const n = {...it, title:t, how:val(ov, '#im_h').trim(), target:hasM ? +val(ov, '#im_g') || 0 : ''}; const lt = ov.querySelector('#im_later'); if (lt && lt.checked) n.status = 'later';
+    await saveImproves(improves().filter(x => x.id !== n.id).concat(n)); closeModal(ov); toast(n.status === 'later' ? '已放進「之後再改」' : '已加到改善清單'); });
+  const d = ov.querySelector('[data-del]'); if (d) d.onclick = () => busy(d, async () => { await saveImproves(improves().filter(x => x.id !== it.id)); closeModal(ov); toast('已刪除'); });
+}
+function improveRow(x, endM){
+  const hasM = x.mt && x.mt.type !== 'custom'; const ms = rangeMonths(endM, 6);
+  if (!hasM){ const ok = (x.done || {})[endM]; return `<div class="it" style="display:block"><div class="row" style="gap:8px"><b style="font-weight:500;flex:1">${esc(x.title)}</b>${RO ? '' : `<button class="btn sm ${ok ? 'pri' : ''}" data-imok="${x.id}" data-m="${endM}">${ok ? '✓ 這個月做到了' : '這個月做到了？'}</button>`}<button class="icb" data-act="imEdit" data-id="${x.id}" aria-label="修改">${UIC.gear}</button></div>${x.how ? `<div class="sub">${esc(x.how)}</div>` : ''}<div class="sub">做到的月份：${ms.filter(m => (x.done || {})[m]).map(m => +m.slice(5) + ' 月').join('、') || '還沒有'}</div></div>`; }
+  const vals = ms.map(m => metricVal(x.mt, m)); const cur = vals[5], mx = Math.max(+x.target || 0, ...vals, 1); const ok = +x.target ? cur <= +x.target : null;
+  const before = vals.slice(0, ms.indexOf(x.start) < 0 ? 0 : ms.indexOf(x.start)).filter(v => v > 0); const bAvg = before.length ? before.reduce((a, b) => a + b, 0) / before.length : null;
+  return `<div class="it" style="display:block"><div class="row" style="gap:8px"><b style="font-weight:500;flex:1;min-width:0">${esc(x.title)}</b><span class="tag ${ok == null ? '' : ok ? 'g' : 'r'}">${ok == null ? '' : ok ? '有做到' : '超過目標'}</span><button class="icb" data-act="imEdit" data-id="${x.id}" aria-label="修改">${UIC.gear}</button></div>
+    <div class="sub">${+endM.slice(5)} 月 <b>${mtFmt(x.mt, cur)}</b>${+x.target ? `／目標 ${mtFmt(x.mt, x.target)}` : ''}${bAvg != null ? `・開始改之前平均 ${mtFmt(x.mt, bAvg)}` : ''}</div>
+    <div style="position:relative;display:flex;align-items:flex-end;gap:4px;height:44px;margin-top:6px">${+x.target ? `<div style="position:absolute;left:0;right:0;bottom:${Math.round(+x.target / mx * 44)}px;border-top:1.5px dashed var(--accent-btn);opacity:.7"></div>` : ''}${vals.map((v, i) => `<div title="${+ms[i].slice(5)} 月 ${mtFmt(x.mt, v)}" style="flex:1;height:${v ? Math.max(4, Math.round(v / mx * 44)) : 2}px;background:${ms[i] < x.start ? 'var(--line)' : +x.target && v > +x.target ? '#D38B70' : 'var(--accent-btn)'};border-radius:3px 3px 0 0"></div>`).join('')}</div>
+    <div class="row sub" style="font-size:11px"><span>${+ms[0].slice(5)} 月</span><span class="sp"></span><span>灰色是開始改之前・虛線是目標</span><span class="sp"></span><span>${+ms[5].slice(5)} 月</span></div>${x.how ? `<div class="sub" style="margin-top:4px">做法：${esc(x.how)}</div>` : ''}</div>`;
+}
+function improveCard(endM){
+  const n = UI.imN || 1; const iss = findIssues(endM, n); const L = improves(); const act = L.filter(x => x.status === 'active'), later = L.filter(x => x.status === 'later'), done = L.filter(x => x.status === 'done');
+  const tracked = new Set(L.filter(x => x.status !== 'done').map(x => x.mt && x.mt.type + ':' + x.mt.id));
+  return `<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><h2 style="margin:0">找問題・定改善</h2><span class="sp"></span><button class="btn sm" data-act="aiReportR" data-m="${endM}">給 AI 分析</button></div>
+    <div class="seg" style="margin:10px 0 4px">${PERIODS.map(([k, nm]) => `<button type="button" data-imn="${k}" class="${k === n ? 'on' : ''}">${nm}</button>`).join('')}</div>
+    <div class="sub" style="margin-bottom:10px">${rangeLabel(endM, n)}，跟前一段同樣長的期間、去年同期比</div>
+    <b>可以改善的地方</b>
+    ${iss.length ? `<div class="list" style="margin-top:4px">${iss.slice(0, 8).map((x, i) => `<div class="it" style="gap:10px"><div class="t" style="min-width:0"><b style="font-weight:500">${esc(x.title)}</b><div class="sub">${esc(x.detail)}</div></div>${RO ? '' : tracked.has(x.mt.type + ':' + x.mt.id) ? '<span class="tag g">改善中</span>' : `<button class="btn sm" data-imadd="${i}">我想改這個</button>`}</div>`).join('')}</div>` : `<div class="sub" style="margin:4px 0 8px">這段期間沒有找到明顯的問題，很穩定。</div>`}
+    ${RO ? '' : '<button class="lnk" data-act="imNew" style="margin:6px 0 12px">＋ 自己寫一個想改善的</button>'}
+    <div style="margin-top:6px"><b>改善清單</b>${act.length ? `<span class="sub">　正在改 ${act.length} 件</span>` : ''}</div>
+    ${act.length ? `<div class="list" style="margin-top:4px">${act.map(x => improveRow(x, endM)).join('')}</div>` : '<div class="sub" style="margin-top:4px">還沒有。從上面挑想改的，按「我想改這個」。</div>'}
+    ${later.length ? `<details class="more" style="margin-top:8px"><summary>之後再改（${later.length}）</summary><div class="list">${later.map(x => `<div class="it" style="gap:8px"><div class="t"><b style="font-weight:500">${esc(x.title)}</b></div>${RO ? '' : `<button class="btn sm" data-imst="${x.id}" data-v="active">開始改</button>`}</div>`).join('')}</div></details>` : ''}
+    ${done.length ? `<details class="more" style="margin-top:4px"><summary>已經改好了（${done.length}）</summary><div class="list">${done.map(x => `<div class="it" style="gap:8px"><div class="t"><b style="font-weight:500">${esc(x.title)}</b><div class="sub">${x.doneAt ? ymLabel(x.doneAt) + ' 完成' : ''}</div></div>${RO ? '' : `<button class="btn sm" data-imst="${x.id}" data-v="active">再追蹤</button>`}</div>`).join('')}</div></details>` : ''}</div>`;
+}
+function improveMini(){ const act = improves().filter(x => x.status === 'active'); if (!act.length) return ''; const m = ymOf(today());
+  return `<div class="card" style="padding:12px 16px"><div class="row"><b>正在改善</b><span class="sp"></span><a class="lnk" href="#review">看全部 ›</a></div>${act.map(x => { const hasM = x.mt && x.mt.type !== 'custom'; const v = hasM ? metricVal(x.mt, m) : null; const ok = hasM && +x.target ? v <= +x.target : null;
+    return `<div class="row" style="gap:8px;margin-top:6px;font-size:14px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title)}</span>${hasM ? `<span class="num ${ok === false ? 'neg' : ''}">${mtFmt(x.mt, v)}${+x.target ? ' / ' + mtFmt(x.mt, x.target) : ''}</span>` : ''}</div>${hasM && +x.target ? `<div class="bar ${ok === false ? 'r' : v > +x.target * 0.8 ? 'w' : ''}" style="margin-top:3px"><i style="width:${Math.min(100, Math.round(v / +x.target * 100))}%"></i></div>` : ''}`; }).join('')}</div>`; }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-imn],[data-imadd],[data-imst],[data-imok]'); if (!t) return;
+  if (t.dataset.imn){ UI.imN = +t.dataset.imn; render(); return; }
+  const now = UI.rvMonth || ymOf(today());
+  if (t.dataset.imadd != null){ const x = findIssues(now, UI.imN || 1)[+t.dataset.imadd]; if (!x) return; const nm = {cat:`${x.mt.name}每月少花一點`, count:`${x.mt.name}少一點`, want:'少買一點「想要」的東西', mood:`${x.mt.name}要注意`, impulse:'大筆花費先冷靜再買', total:'每月總支出控制住'}[x.mt.type] || x.title; improveModal({title:nm, mt:x.mt, tgt:x.tgt}); return; }
+  if (t.dataset.imst){ saveImproves(improves().map(x => x.id === t.dataset.imst ? {...x, status:t.dataset.v, start:t.dataset.v === 'active' && x.status === 'later' ? ymOf(today()) : x.start} : x)); return; }
+  if (t.dataset.imok){ saveImproves(improves().map(x => { if (x.id !== t.dataset.imok) return x; const d = {...(x.done || {})}; if (d[t.dataset.m]) delete d[t.dataset.m]; else d[t.dataset.m] = 1; return {...x, done:d}; })); }
+});
+function aiReportRangeText(endM, n){
+  if (n === 1) return aiReportText(endM);
+  const A = rangeMonths(endM, n); const st = ms => { const o = {income:0, expense:0, byRoot:{}, ot:0, extra:0}; ms.filter(m => m <= ymOf(today())).forEach(m => { const s0 = monthStats(m), io = incomeOf(m); o.income += s0.income; o.expense += s0.expense; o.ot += io.ot || 0; o.extra += io.extra || 0; for (const [k, v] of Object.entries(s0.byRoot)) o.byRoot[k] = (o.byRoot[k] || 0) + v; }); o.net = o.income - o.expense; return o; };
+  const a = st(A), b = st(rangeMonths(addMonth(endM, -n), n)), ly = st(rangeMonths(addMonth(endM, -12), n)); const L = []; const per = `前 ${n} 個月`;
+  const pc = (x, y, lb) => y ? `（${lb} ${money(y)}，${x >= y ? '+' : '−'}${Math.abs(Math.round((x - y) / y * 100))}%）` : '';
+  L.push(`【${rangeLabel(endM, n)} 記帳摘要】`); if (endM >= ymOf(today())) L.push(`※ 最後一個月還沒結束，資料到 ${+today().slice(5, 7)}/${+today().slice(8)}`);
+  L.push('', `■ 整段期間（${n} 個月）`); L.push(`收入：${money(a.income)}${a.ot ? `（加班費約 ${money(a.ot)}）` : ''}${a.extra ? `；額外收入 ${money(a.extra)}` : ''}`);
+  L.push(`支出：${money(a.expense)}，平均每月 ${money(a.expense / n)}${pc(a.expense, b.expense, per)}${pc(a.expense, ly.expense, '去年同期')}`);
+  L.push(`結餘：${money(a.net)}${a.income ? `，儲蓄率 ${Math.round(a.net / a.income * 100)}%` : ''}`);
+  L.push('', '■ 每個月'); A.forEach(m => { const s0 = monthStats(m); L.push(`- ${m.slice(0, 4)}/${+m.slice(5)}：收入 ${money(s0.income)}、支出 ${money(s0.expense)}、結餘 ${money(s0.net)}`); });
+  const roots = Object.entries(a.byRoot).filter(x => x[1] > 0.5).sort((x, y) => y[1] - x[1]);
+  if (roots.length){ L.push('', '■ 各分類'); roots.forEach(([id, v]) => L.push(`- ${(cat(id) || {}).name || '未分類'}：${money(v)}（${Math.round(v / Math.max(1, a.expense) * 100)}%）${pc(v, b.byRoot[id] || 0, per)}${ly.byRoot[id] ? pc(v, ly.byRoot[id], '去年同期') : ''}`)); }
+  const big = bigList(A[0] + '-01', endM + '-31').slice(0, 6);
+  if (big.length){ L.push('', '■ 大筆花費'); big.forEach(i => { const t = S.tx[i.ref] || {}; L.push(`- ${itemLabel(i)}：${money(i.twd)}${t.why ? `，原因：${(WHY.find(w => w[0] === t.why) || [0, ''])[1]}` : ''}${t.worth ? `，現在覺得：${(WORTH.find(w => w[0] === t.worth) || [0, ''])[1]}` : ''}`); }); }
+  if (feat('mood')){ const md = moodStats(A[0] + '-01', endM + '-31'); if (md.rows.length){ L.push('', '■ 花錢時的心情'); md.rows.forEach(r => L.push(`- ${r.n}：${r.c} 筆，共 ${money(r.v)}，平均一筆 ${money(r.avg)}`)); } }
+  L.push(...improveLines(endM, n));
+  L.push('', '（金額為新台幣。不含帳號與帳戶名稱）'); return L.join('\n');
+}
+function improveLines(endM, n){ const L = []; if (!feat('improve')) return L; const iss = findIssues(endM, n), act = improves().filter(x => x.status === 'active');
+  if (iss.length){ L.push('', '■ 記帳本找到的問題'); iss.slice(0, 6).forEach(x => L.push(`- ${x.title}（${x.detail}）`)); }
+  if (act.length){ L.push('', '■ 我正在改善的事'); const ms = rangeMonths(endM, Math.max(3, n)); act.forEach(x => { if (!x.mt || x.mt.type === 'custom'){ L.push(`- ${x.title}${x.how ? `（做法：${x.how}）` : ''}：做到的月份 ${ms.filter(m => (x.done || {})[m]).length} / ${ms.length}`); return; }
+    L.push(`- ${x.title}，目標每月 ${+x.target ? mtFmt(x.mt, x.target) : '未設'}，從 ${ymLabel(x.start)} 開始${x.how ? `，做法：${x.how}` : ''}：${ms.map(m => `${+m.slice(5)}月 ${mtFmt(x.mt, metricVal(x.mt, m))}`).join('、')}`); }); }
+  return L; }
 function aiReportModal(m, mode = 'm'){
-  const q = qOf(m); const text = mode === 'q' ? aiReportTextQ(q) : aiReportText(m);
-  const ov = openModal('給 AI 分析', `<div class="seg" style="margin-bottom:8px"><button type="button" data-aim="m" class="${mode === 'm' ? 'on' : ''}">${ymLabel(m)}</button><button type="button" data-aim="q" class="${mode === 'q' ? 'on' : ''}">第 ${q.slice(-1)} 季</button></div>
-    <div class="sub" style="margin-bottom:8px">把這段複製貼到 Claude、ChatGPT 這類 AI，再加一句你想問的。也可以直接按下面的按鈕，會連同問題一起複製。${mode === 'q' ? '季報會跟上一季、去年同一季比較。' : ''}</div>
+  const nP = mode === 'q' ? 3 : mode === 'm' ? 1 : +mode || 1; const text = aiReportRangeText(m, nP);
+  const ov = openModal('給 AI 分析', `<div class="seg" style="margin-bottom:6px">${PERIODS.map(([k, nm]) => `<button type="button" data-aim="${k}" class="${k === nP ? 'on' : ''}">${nm}</button>`).join('')}</div>
+    <div class="sub" style="margin-bottom:8px">${rangeLabel(m, nP)}${nP > 1 ? '，會跟前一段同樣長的期間、去年同期比' : ''}。把這段複製貼到 Claude、ChatGPT 這類 AI，或直接按下面的問題按鈕，會連同問題一起複製。</div>
     <textarea class="in" readonly style="width:100%;min-height:200px;font-size:13px;line-height:1.5">${esc(text)}</textarea>
-    <div class="row" style="margin:10px 0 6px"><b>想讓 AI 幫你什麼？</b></div>
+    <div class="row" style="margin:12px 0 6px"><b>想讓 AI 幫你什麼？</b></div>
     <div class="row" style="flex-wrap:wrap;gap:6px">${AI_PROMPTS.map(([n], i) => `<button class="btn sm" data-aip="${i}">${n}</button>`).join('')}</div>
-    <div class="sub" style="margin-top:8px">按了就會複製「月報＋問題」，到 AI 那邊直接貼上就好。</div>`,
-    {wide:true, foot:'<button class="btn" data-close>關閉</button><span class="sp"></span><button class="btn pri" data-cpall>只複製月報</button>'});
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="ai_on" ${aiOn() ? 'checked' : ''}>附上顧問設定（讓 AI 用一般人聽得懂、做得到的方式回答）</label>
+    <div class="sub" id="ai_hint" style="margin-top:2px">按一個就會複製「${aiOn() ? '顧問設定＋' : ''}摘要＋問題」，到 AI 那邊直接貼上就好。</div>
+    <details class="more" style="margin-top:10px"><summary>顧問設定<span class="sub">　${esc((AI_WHO.find(x => x[0] === (C.settings.aiProfile || {}).who) || AI_WHO[1])[1])}・${(C.settings.aiProfile || {}).tone === 'direct' ? '說話直接' : '說話溫和'}</span></summary>
+      <div class="sub" style="margin:4px 0 8px">AI 會當一位「給一般人的理財顧問」，用聽得懂的話、做得到的方法回答，不會推銷投資或保險。</div>
+      <label class="f"><span>我是</span><select class="in" id="ai_who">${AI_WHO.map(([k, n]) => `<option value="${k}" ${((C.settings.aiProfile || {}).who || 'newjob') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="f"><span>想補充的（選填）</span><input class="in" id="ai_note" value="${esc((C.settings.aiProfile || {}).note || '')}" placeholder="例如：一個人租屋、想存錢去日本、有在還學貸"></label>
+      <div class="f"><span class="sub">說話方式</span><div class="seg" style="margin:4px 0 0"><button type="button" data-aitone="soft" class="${(C.settings.aiProfile || {}).tone === 'direct' ? '' : 'on'}">溫和</button><button type="button" data-aitone="direct" class="${(C.settings.aiProfile || {}).tone === 'direct' ? 'on' : ''}">直接</button></div></div>
+      <details style="margin-top:8px"><summary class="sub">看 AI 會收到的顧問設定</summary><pre class="sub" id="ai_rolepre" style="white-space:pre-wrap;font-family:inherit;background:var(--soft);padding:8px 10px;border-radius:10px;margin:6px 0 0">${esc(aiRole())}</pre></details>
+    </details>`,
+    {wide:true, foot:'<button class="btn" data-close>關閉</button><span class="sp"></span><button class="btn pri" data-cpall>複製，我自己問</button>'});
   const cp = async (t, msg) => { try { await navigator.clipboard.writeText(t); toast(msg, 'ok'); } catch(e){ ov.querySelector('textarea').select(); toast('請手動選取並複製', 'err'); } };
-  ov.querySelector('[data-cpall]').onclick = () => cp(text, mode === 'q' ? '已複製季報' : '已複製月報');
-  ov.querySelectorAll('[data-aim]').forEach(b => b.onclick = () => { if (b.dataset.aim === mode) return; closeModal(ov); aiReportModal(m, b.dataset.aim); });
-  ov.querySelectorAll('[data-aip]').forEach(b => b.onclick = () => { const p = AI_PROMPTS[+b.dataset.aip]; cp(text + '\n\n' + p[1], `已複製月報＋「${p[0]}」`); });
+  ov.querySelector('[data-cpall]').onclick = () => cp(aiPre() + text + '\n\n我想問：', '已複製，到 AI 貼上後接著打你想問的');
+  ov.querySelectorAll('[data-aim]').forEach(b => b.onclick = () => { if (+b.dataset.aim === nP) return; UI.imN = +b.dataset.aim; closeModal(ov); aiReportModal(m, b.dataset.aim); });
+  const saveProf = async patch => { const pf = {...(C.settings.aiProfile || {}), ...patch}; await saveSettings({aiProfile:pf}); const pre = ov.querySelector('#ai_rolepre'); if (pre) pre.textContent = aiRole(); const sm = ov.querySelector('details.more > summary .sub'); if (sm) sm.textContent = '　' + (AI_WHO.find(x => x[0] === (pf.who || 'newjob')) || AI_WHO[1])[1] + '・' + (pf.tone === 'direct' ? '說話直接' : '說話溫和'); };
+  ov.querySelector('#ai_on').onchange = e => { saveProf({off:!e.target.checked}); ov.querySelector('#ai_hint').textContent = `按一個就會複製「${e.target.checked ? '顧問設定＋' : ''}摘要＋問題」，到 AI 那邊直接貼上就好。`; const d = ov.querySelector('details.more'); if (d) d.style.display = e.target.checked ? '' : 'none'; };
+  { const d = ov.querySelector('details.more'); if (d && !aiOn()) d.style.display = 'none'; }
+  ov.querySelector('#ai_who').onchange = e => saveProf({who:e.target.value});
+  ov.querySelector('#ai_note').onchange = e => saveProf({note:e.target.value.trim()});
+  ov.querySelectorAll('[data-aitone]').forEach(b => b.onclick = () => { ov.querySelectorAll('[data-aitone]').forEach(x => x.classList.toggle('on', x === b)); saveProf({tone:b.dataset.aitone}); });
+  ov.querySelectorAll('[data-aip]').forEach(b => b.onclick = () => { const p = AI_PROMPTS[+b.dataset.aip]; cp(aiPre() + text + '\n\n我想請你：' + p[1], `已複製「${p[0]}」，到 AI 貼上就好`); });
 }
 function cardInfo(a, flows){
   const rate = rateOf(a.currency || 'TWD');
@@ -2207,6 +2348,7 @@ function vOverview(){
 
   return `<div class="head"><div><h1>財務總覽</h1><div class="sub">${now.getMonth() + 1} 月 ${dayNo} 日・本月還有 ${dIn - dayNo} 天・點任何卡片都能直接到那一頁處理</div></div></div>
   ${ovHero()}
+  ${feat('improve') ? improveMini() : ''}
   <div style="margin-bottom:16px">${watchCard()}</div>
 
   ${secRender('overview', {core:coreCard(m), flow:flowCard(m), base:baseCard(), budget:budgetCard(m), assets:fold('ov-assets', '我總共有多少？', `淨資產 ${money(c.net - instFutureAt(ymOf(today())))}`, `
@@ -2276,12 +2418,12 @@ function jscatter(clip, x0, x1, yb, ytop, opt = {}){
 const jpile = (clip, x0, x1, yb, rows, r = 6) => jscatter(clip, x0, x1, yb, yb - rows * r * 1.15 + 3);
 const JARS = {
   round: p => { const id = 'jc' + (++ILLU_N); const rows = Math.round(p / 100 * 8); return `<svg viewBox="0 0 100 110" class="jar" aria-hidden="true"><defs><clipPath id="${id}"><path d="M30 34 C 10 40, 8 72, 14 90 C 20 104, 80 104, 86 90 C 92 72, 90 40, 70 34 Z"/></clipPath></defs>
-    <path d="M30 34 C 10 40, 8 72, 14 90 C 20 104, 80 104, 86 90 C 92 72, 90 40, 70 34 Z" fill="#FBF8F0"/>${jpile(id, 14, 88, 96, rows)}
+    <path d="M30 34 C 10 40, 8 72, 14 90 C 20 104, 80 104, 86 90 C 92 72, 90 40, 70 34 Z" fill="#FFFFFF"/>${jpile(id, 14, 88, 96, rows)}
     <path d="M30 34 C 10 40, 8 72, 14 90 C 20 104, 80 104, 86 90 C 92 72, 90 40, 70 34" fill="none" stroke="${JL}" stroke-width="2" stroke-linecap="round"/>
     <path d="M33 22 C 33 16, 67 16, 67 22 L 66 34 C 56 37, 44 37, 34 34 Z" fill="#E2CFA8" stroke="${JL}" stroke-width="1.8" stroke-linejoin="round"/>
     </svg>`; },
   mason: p => { const id = 'jc' + (++ILLU_N); const rows = Math.round(p / 100 * 9); return `<svg viewBox="0 0 100 110" class="jar" aria-hidden="true"><defs><clipPath id="${id}"><rect x="20" y="30" width="60" height="72" rx="12"/></clipPath></defs>
-    <rect x="20" y="30" width="60" height="72" rx="12" fill="#FBF8F0"/>${jscatter(id, 20, 80, 101, 100 - p / 100 * 72, {seed:p * 23 + 1, full:p >= 100, d:p / 100})}
+    <rect x="20" y="30" width="60" height="72" rx="12" fill="#FFFFFF"/>${jscatter(id, 20, 80, 101, 100 - p / 100 * 72, {seed:p * 23 + 1, full:p >= 100, d:p / 100})}
     <rect x="20" y="30" width="60" height="72" rx="12" fill="none" stroke="${JL}" stroke-width="2"/>
     <rect x="24" y="14" width="52" height="16" rx="4" fill="#D9C9A6" stroke="${JL}" stroke-width="1.8"/><path d="M28 19 H72 M28 24 H72" stroke="#B9A684" stroke-width="1"/>
     </svg>`; },
@@ -2401,9 +2543,9 @@ const JV2 = (() => {
   };
 })();
 
-{ const o = {glass:JV2.glass, mason:JARS.mason, pig:JNEW.pig, cat:JV2.cat, hen:JV2.hen, tower:JARS.tower}; for (const k of Object.keys(JARS)) delete JARS[k]; Object.assign(JARS, o); JARS.round = JV2.glass; JARS.candy = JV2.glass; }
+{ const o = {pig:JNEW.pig, cat:JV2.cat, hen:JV2.hen}; for (const k of Object.keys(JARS)) delete JARS[k]; Object.assign(JARS, o); JARS.round = JNEW.pig; JARS.candy = JNEW.pig; JARS.glass = JNEW.pig; JARS.mason = JNEW.pig; JARS.tower = JNEW.pig; }
 const JAR_NAMES = {glass:'玻璃罐', mason:'梅森罐', pig:'小豬撲滿', cat:'招財貓', hen:'金雞', tower:'硬幣塔'};
-const jarSvg = (pct, style) => (JARS[style || C.settings.jarStyle] || JARS.glass || JARS.round)(Math.max(0, Math.min(100, pct || 0)));
+const jarSvg = (pct, style) => (JARS[style || C.settings.jarStyle] || JARS.pig)(Math.max(0, Math.min(100, pct || 0)));
 
 // 存錢日程：每一筆存進去的錢排成時間線，還有之後預計要存的
 function fundTimeline(f){
@@ -2578,6 +2720,8 @@ function guideBody(){
       ['信用卡刷了哪些？怎麼對帳', '到「錢包 → 信用卡」，按卡片旁的「明細」，會照結帳日一期一期列出刷卡、退款和繳款。拿銀行帳單一筆一筆比，對上了就按左邊圓圈打勾；記錯的點那一筆直接改。'],
       ['薪資重複記了', '「記一筆」和「每月固定」都能記薪資。只要一邊記過，另一邊就會顯示「不用再記」；同一個月記到兩筆以上，本月待辦會提醒你確認。'],
       ['請假了，加班費會算錯嗎', '到「設定 → 薪資」的請假紀錄按「＋ 記請假」。會用日薪（月薪 ÷ 30）自動算扣多少：事假全扣、病假扣一半、特休不扣，也可以自己改。扣掉的錢會先算進去，加班費就不會被算少。'],
+      ['看了數字還是不知道要怎麼做', '月底回顧最上面的「找問題・定改善」會列出可以改善的地方，可以選看 1 個月、2 個月、3 個月、半年、1 年。想改的按「我想改這個」設目標，之後每個月都看得到有沒有進步，總覽也會顯示「正在改善」。卡住了就按「給 AI 分析」，問 AI「我改得怎麼樣」。'],
+      ['AI 的回答太難懂、太遙遠', '「給 AI 分析」最下面的「顧問設定」可以選你的身分（學生打工、剛出社會、上班族、家庭主婦／主夫等）和說話方式。AI 會當一位給一般人的理財顧問，用聽得懂的話、做得到的方法回答，也不會推銷投資或保險。不想要的話，取消勾選「附上顧問設定」就好。'],
       ['花錢時的心情', '在「設定 → 功能開關 → 回顧與反思」打開。記一筆時點一下當下的心情，「普通」也可以選，不想選就跳過。總覽分析的消費頁會告訴你哪種心情花最多。'],
       ['大筆花費回顧', '在功能開關打開後，月底回顧會列出這個月比較大的花費（不含固定開銷），點選為什麼買、值不值得，不用打字。右上角可以改多少以上算大筆。'],
       ['電費每個月不一樣', '把電費放在「每月固定」記，記滿兩個月以上，固定收支頁上面就會出現「每月金額會變的帳單」，看比上次、比去年同月漲了多少。'],
@@ -2632,16 +2776,16 @@ function guideModal(){
 }
 function guideCard(){ return ''; }
 function looksCard(){
-  const th = themeOf(), js = (['round','candy'].includes(C.settings.jarStyle) || !C.settings.jarStyle) ? 'glass' : C.settings.jarStyle;
+  const th = themeOf(), js = JARS[C.settings.jarStyle] && ['pig', 'cat', 'hen'].includes(C.settings.jarStyle) ? C.settings.jarStyle : 'pig';
   return `<div class="card" style="margin:0 0 16px"><h2>外觀</h2>
     <div class="sub" style="margin-bottom:8px">風格</div>
     <div class="thpick" style="margin-bottom:14px">
-      <button type="button" data-act="setTheme" data-v="paper" class="${th === 'paper' ? 'on' : ''}"><div class="sw" style="background-color:#F6F2E8;background-image:linear-gradient(90deg,rgba(145,173,112,.18) 50%,transparent 50%),linear-gradient(rgba(145,173,112,.18) 50%,transparent 50%);background-size:20px 20px"></div><b>手帳格紋</b><div class="sub">米白紙色、格紋背景，手繪小點綴</div></button>
+      <button type="button" data-act="setTheme" data-v="paper" class="${th === 'paper' ? 'on' : ''}"><div class="sw" style="background-color:#F6F2E8;background-image:linear-gradient(90deg,rgba(145,173,112,.18) 50%,transparent 50%),linear-gradient(rgba(145,173,112,.18) 50%,transparent 50%);background-size:20px 20px"></div><b>手帳格紋</b><div class="sub">白色卡片、格紋背景，手繪小點綴</div></button>
       <button type="button" data-act="setTheme" data-v="classic" class="${th === 'classic' ? 'on' : ''}"><div class="sw" style="background:#f5f3ee"></div><b>經典</b><div class="sub">乾淨素色，每一頁有自己的淡底色</div></button></div>
     <div class="sub" style="margin-bottom:8px">主色（按鈕、選中、進度條）</div>
     <div class="acpick" style="margin-bottom:14px">${ACCENTS.map(([k, n, c]) => `<button type="button" data-act="setAccent" data-v="${k}" class="${(C.settings.accent || 'sage') === k ? 'on' : ''}"><i style="background:${c}"></i><span>${n}</span></button>`).join('')}</div>
     <div class="sub" style="margin-bottom:8px">存錢目標的樣子</div>
-    <div class="jarpick">${Object.keys(JARS).filter(k => k !== 'round' && k !== 'candy').map(k => `<button type="button" data-act="setJar" data-v="${k}" class="${js === k ? 'on' : ''}">${jarSvg(60, k)}<div class="sub" style="margin-top:2px">${JAR_NAMES[k]}</div></button>`).join('')}</div></div>`;
+    <div class="jarpick">${['pig', 'cat', 'hen'].filter(k => JARS[k]).map(k => `<button type="button" data-act="setJar" data-v="${k}" class="${js === k ? 'on' : ''}">${jarSvg(60, k)}<div class="sub" style="margin-top:2px">${JAR_NAMES[k]}</div></button>`).join('')}</div></div>`;
 }
 function fundLine(f, big = false){
   const s = fundStatus(f);
@@ -5362,6 +5506,7 @@ function vReview(){
     <div class="stat"><div class="k">存進存錢帳戶</div><div class="v num ${saved > 0 ? 'pos' : ''}">${money(saved)}</div><div class="sub">轉到存錢目標帳戶的淨額</div></div>
   </div>
   <div class="card" style="border-left:4px solid var(--accent)"><h2>重點整理</h2><ul style="margin:0;padding-left:20px;line-height:1.9">${tips.map(t => `<li>${t}</li>`).join('')}</ul></div>
+  ${feat('improve') ? improveCard(m) : ''}
   ${feat('bigwhy') ? bigWhyCard(m) : ''}
   ${feat('thanks') ? thanksCard(m, ms, saved) : ''}
   ${monthDiffCard(m)}
@@ -5823,7 +5968,8 @@ async function importJson(file){
 const ACTIONS = {
   seed: el => busy(el, async () => { await seedDefaults(); toast('預設設定已建立，接著新增你的銀行帳戶吧'); location.hash = '#money'; }),
   newTx: () => { if (!C.accounts.length) return toast('請先新增帳戶', 'err'); txModal(); },
-  ccStmt: el => ccStmtModal(el.dataset.id),
+  ccStmt: el => ccStmtModal(el.dataset.id), imNew: () => improveModal({}), imEdit: el => { const x = improves().find(y => y.id === el.dataset.id); if (!x) return; improveModal({}, x); setTimeout(() => { const f = document.querySelector('.ov:last-child .mft'); if (f && x.status === 'active') f.insertAdjacentHTML('afterbegin', '<button class="btn" data-imdone>改好了</button><button class="btn" data-imlater>之後再改</button>'); const ov = document.querySelector('.ov:last-child'); const st = v => saveImproves(improves().map(y => y.id === x.id ? {...y, status:v, doneAt:v === 'done' ? ymOf(today()) : y.doneAt} : y)).then(() => { closeModal(ov); toast(v === 'done' ? '太好了，移到「已經改好了」' : '已放進「之後再改」'); }); const b1 = ov.querySelector('[data-imdone]'), b2 = ov.querySelector('[data-imlater]'); if (b1) b1.onclick = () => st('done'); if (b2) b2.onclick = () => st('later'); }, 0); },
+  aiReportR: el => aiReportModal(el.dataset.m, String(UI.imN || 1)),
   groupPay: el => { let pre = {}; if (el.dataset.fromtx){ const md = el.closest('.ov') || document; pre = {total:(md.querySelector('#t_amt') || {}).value || '', desc:(md.querySelector('#t_note') || {}).value || '', date:(md.querySelector('#t_date') || {}).value || today(), accountId:(md.querySelector('#t_acc') || {}).value || ''}; closeModal(); } groupPayModal(pre); },
   headRecv: el => { const s = S.shared[el.dataset.id]; if (!s || !s.heads) return; const r = comp().sh[s.id]; settleModal(null, {dir:'in', personId:s.personId, amount:r2(Math.min(s.heads.per, r.leftO)), items:[s.id]}); }, aiReport: () => aiReportModal(UI.anMonth || ymOf(today())),
   hoursEdit: el => hoursModal(el.dataset.m || ymOf(today())), leaveNew: () => leaveModal(), leaveEdit: el => { const l = leavesOf().find(x => x.id === el.dataset.id); if (l) leaveModal(l); },
