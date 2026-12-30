@@ -20,7 +20,7 @@
 :root{
   --bg:#F8F6F1; --card:#fff; --ink:#1e2226; --muted:#6c7178; --line:#ECE7DD; --soft:#F5F1E8;
   --accent:#91AD70; --accent-soft:#E9F0E0; --accent-ink:#56733B; --on-accent:#fff; --accent-btn:#6E8C4E; --side:#faf8f4; --warn:#a86a12; --warn-soft:#fbf1df;
-  --danger:#A8483D; --danger-soft:#F6E4E0; --pos:#4F7336; --neg:#A8483D;
+  --danger:#A8483D; --danger-soft:#F6E4E0; --pos:#3F7A4E; --neg:#B4513F; --inc:#7DB08A; --exp:#E39A76;
   --r:14px; --shadow:0 1px 2px rgba(0,0,0,.04),0 2px 10px rgba(0,0,0,.04);
 }
 *{box-sizing:border-box}
@@ -154,7 +154,7 @@ a.btn{text-decoration:none}
 .cd.sel .cx,.cd.sel .cy{color:var(--on-accent);opacity:1}
 .lgd.ov{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--danger-soft);box-shadow:inset 0 0 0 1.5px rgba(194,59,42,.55);vertical-align:-2px;margin-right:4px}
 .cd .dots i{width:6px;height:6px;border-radius:50%;display:block}
-.cd .dots i.ce,.lgd.ce{background:var(--danger)}.cd .dots i.ci,.lgd.ci{background:var(--pos)}.cd .dots i.co{background:var(--muted);opacity:.5}
+.cd .dots i.ce,.lgd.ce{background:var(--exp)}.cd .dots i.ci,.lgd.ci{background:var(--inc)}.cd .dots i.co{background:var(--muted);opacity:.5}
 .cd.sel .dots i{box-shadow:0 0 0 1.5px #fff}
 .cd.miss{background:transparent;border:1.5px dashed var(--danger);opacity:.85}
 .cd.fut{background:transparent;opacity:.45}
@@ -180,8 +180,8 @@ a.btn{text-decoration:none}
 .yb.fut{opacity:.35}
 .ybv{height:150px;display:flex;align-items:flex-end;justify-content:center;gap:2px;border-bottom:1px solid var(--line)}
 .ybv i{display:block;padding:0;border:0;width:40%;max-width:16px;border-radius:4px 4px 0 0;min-height:1px}
-.ybv i.bi{background:var(--pos);opacity:.55}
-.ybv i.be{background:var(--accent)}
+.ybv i.bi{background:var(--inc)}
+.ybv i.be{background:var(--exp)}
 .ybl{font-size:12px;margin-top:4px}
 .ybn{font-size:10px;white-space:nowrap;color:var(--muted)}
 i.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-1px}
@@ -340,11 +340,11 @@ body.th-paper .tag.w{background:var(--accent2-soft);color:#A9502F}
 .tl .pill.ms{border-color:#CC8C6E;color:#A9502F;background:#F7E8E0}
 
 /* 主色：六組配好的顏色（設定 → 外觀） */
-body[data-ac=blue]{--pos:#4A6683;--accent:#8FA9C2;--accent-soft:#E6EDF4;--accent-ink:#4E6A86;--accent-btn:#617F9C}
-body[data-ac=rose]{--pos:#87515C;--accent:#C99AA0;--accent-soft:#F5E6E8;--accent-ink:#8A5660;--accent-btn:#A8737B}
-body[data-ac=tea]{--pos:#715842;--accent:#B69C82;--accent-soft:#F1E9E0;--accent-ink:#755C45;--accent-btn:#8E735A}
-body[data-ac=lav]{--pos:#625683;--accent:#A89BC4;--accent-soft:#ECE8F4;--accent-ink:#665A86;--accent-btn:#7F72A0}
-body[data-ac=terra]{--pos:#8A5640;--accent:#D0A08A;--accent-soft:#F7EAE3;--accent-ink:#8F5A43;--accent-btn:#B07A62}
+body[data-ac=blue]{--accent:#8FA9C2;--accent-soft:#E6EDF4;--accent-ink:#4E6A86;--accent-btn:#617F9C}
+body[data-ac=rose]{--accent:#C99AA0;--accent-soft:#F5E6E8;--accent-ink:#8A5660;--accent-btn:#A8737B}
+body[data-ac=tea]{--accent:#B69C82;--accent-soft:#F1E9E0;--accent-ink:#755C45;--accent-btn:#8E735A}
+body[data-ac=lav]{--accent:#A89BC4;--accent-soft:#ECE8F4;--accent-ink:#665A86;--accent-btn:#7F72A0}
+body[data-ac=terra]{--accent:#D0A08A;--accent-soft:#F7EAE3;--accent-ink:#8F5A43;--accent-btn:#B07A62}
 input[type=checkbox],input[type=radio]{accent-color:var(--accent-btn)}
 .acpick{display:flex;gap:10px;flex-wrap:wrap}
 .acpick button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;cursor:pointer;font:inherit;color:var(--ink);padding:2px}
@@ -5370,7 +5370,7 @@ function catTrendCard(){
   const top = rows.reduce((a, r) => r.amt > a.amt ? r : a, {amt:0, m:''});
   const yr = cur.slice(0, 4); const ytd = rows.filter(r => r.m.startsWith(yr)).reduce((s, r) => s + r.amt, 0);
   const cnt = rows.reduce((s, r) => s + r.n, 0);
-  const color = kind === 'income' ? 'var(--pos)' : 'var(--accent)';
+  const color = kind === 'income' ? 'var(--inc)' : 'var(--exp)';
   return `<div class="card" id="catTrend" style="margin-top:16px">${head}
     <div class="grid g4" style="margin-bottom:14px">
       <div><div class="sub">平均每月</div><b class="num">${money(avg)}</b></div>
@@ -5558,7 +5558,7 @@ function vYearly(){
   const rname = id => id === '_' ? '未分類' : (cat(id) || {}).name || '未分類';
   const qs = [1, 2, 3, 4].map(k => { const l = mList(y, k).filter(m => m <= cur).map(m => monthStats(m)).filter(x => x.expense || x.income); return {k, n:l.length, inc:l.reduce((x, s) => x + s.income, 0), exp:l.reduce((x, s) => x + s.expense, 0)}; });
   const peak = live.slice().sort((a, b) => b.expense - a.expense)[0];
-  return `<div class="head"><div><h1>年度總覽</h1><div class="sub">看整年或每一季的收支趨勢與分類合計</div></div>
+  return `<div class="head"><div><h1>年度總覽</h1><div class="sub">看整年或每一季的收支趨勢與分類合計</div></div><div class="row"><button class="btn sm" data-act="aiReportR" data-m="${ymOf(today())}">給 AI 分析</button></div>
     <div class="row"><button class="btn sm" data-act="yrYear" data-d="-1">‹</button><b>${y} 年</b><button class="btn sm" data-act="yrYear" data-d="1">›</button></div></div>
   <div class="seg" style="margin-bottom:14px">${['全年', 'Q1', 'Q2', 'Q3', 'Q4'].map((t, i) => `<button type="button" data-act="yrQ" data-q="${i}" class="${q === i ? 'on' : ''}">${t}</button>`).join('')}</div>
   <div class="grid g4" style="margin-bottom:16px">
@@ -5568,7 +5568,7 @@ function vYearly(){
     <div class="stat"><div class="k">每月平均支出</div><div class="v num">${money(live.length ? exp / live.length : 0)}</div><div class="sub">以有資料的 ${live.length} 個月計算${peak ? `・最高 ${Number(peak.m.slice(5))} 月 ${money(peak.expense)}` : ''}</div></div>
   </div>
   ${incomeTrendCard([q ? `${y}-${String(q * 3).padStart(2, '0')}` : `${y}-12`, cur].sort()[0])}
-  <div class="card"><h2>每月收支 <span class="sub"><i class="lg" style="background:var(--pos);opacity:.55"></i>收入　<i class="lg" style="background:var(--accent)"></i>支出</span></h2>
+  <div class="card"><h2>每月收支 <span class="sub"><i class="lg" style="background:var(--inc)"></i>收入　<i class="lg" style="background:var(--exp)"></i>支出</span></h2>
     <div class="yrbars">${stats.map(s => `<div class="yb ${s.future ? 'fut' : ''}" data-act="rvGo" data-m="${s.m}" title="${s.m}"><div class="ybv"><i class="bi" style="height:${s.income / maxV * 100}%"></i><i class="be" style="height:${s.expense / maxV * 100}%"></i></div><div class="ybl">${Number(s.m.slice(5))}</div><div class="ybn num">${s.expense ? (s.expense >= 10000 ? (s.expense / 10000).toFixed(1) + '萬' : Math.round(s.expense)) : ''}</div></div>`).join('')}</div>
     <div class="sub" style="margin-top:6px">數字是每月支出。點一個月看那個月的回顧。</div></div>
   ${!q ? `<div class="card"><h2>${y} 年四季比較</h2><div class="tblwrap"><table><thead><tr><th>季</th><th class="r">收入</th><th class="r">支出</th><th class="r">結餘</th><th class="r">每月平均支出</th></tr></thead><tbody>${qs.map(x => `<tr data-act="yrQ" data-q="${x.k}" style="cursor:pointer"><td>Q${x.k}${x.n && x.n < 3 ? ` <span class="sub">（${x.n} 個月）</span>` : ''}</td><td class="r num pos">${x.n ? money(x.inc) : '—'}</td><td class="r num">${x.n ? money(x.exp) : '—'}</td><td class="r num ${x.inc - x.exp < 0 ? 'neg' : ''}">${x.n ? money(x.inc - x.exp) : '—'}</td><td class="r num">${x.n ? money(x.exp / x.n) : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
