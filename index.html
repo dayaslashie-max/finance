@@ -2766,6 +2766,7 @@ function guideBody(){
       ['聚會的錢一直沒收齊', '多人代付過了兩週還沒收齊，本月待辦會提醒你還有幾人份沒收。'],
       ['我幫他付、他也幫我付，怎麼互相抵', '例如你幫對方買衣服，對方請你吃飯，金額不一樣也可以。到「往來款項」，兩邊都有欠款的人旁邊會出現「互相抵掉」，按下去會先抵掉比較少的那一邊，只剩差額要處理，不會動到帳戶的錢。'],
       ['這個東西要工作多久', '結帳時按右上角的條碼圖示，最上面就有價格換算，輸入價格就知道要工作多久。也可以到「設定 → 薪資」，工作紀錄選「正職（月薪）」或「PT・打工（時薪）」。下面會顯示你的時薪、日薪，還有價格換算器，輸入價格就知道要工作幾小時、幾天。'],
+      ['有服務費怎麼記', '記一筆時，輸入金額後按「加服務費 一成」或「5%」，會自動加上並四捨五入，例如 998 → 1,098。再按一次可以取消。要跟別人分的話，勾「和別人一起付」選平分，就會用含服務費的金額來分。多人代付也有一樣的按鈕。'],
       ['幫好幾個人一起付錢', '到「往來款項」按「幫多人付」，或在記一筆勾「和別人一起付」後按「改成多人」。認識的人一個一個選，可以平分或每人不同金額；大型聚會選「只填人數」，每收到一個人按「收到 1 人」。'],
       ['用外幣借錢、還錢', '在外幣帳戶付的錢，往來款項會用原本的幣別記，例如「他欠你 ¥10,000」。用同一種幣別還，還多少就抵多少，不會因為匯率變動剩下零頭。用台幣還的話，會用當天匯率換算。'],
       ['待買的東西想排時間下單', '在等待購買清單按「排進待辦」，選哪天要下單。下單後在待辦按「買了」就會記帳，並移到已購買。'],
@@ -3021,6 +3022,7 @@ function txModal(tx = null, preset = {}, onSaved = null){
     body.innerHTML = `<div class="seg">${Object.entries(types).map(([k, v]) => `<button type="button" data-ty="${k}" class="${k === ty ? 'on' : ''}">${v}</button>`).join('')}</div>
       <div class="fr"><label class="f"><span>${split ? '總金額' : '金額'}${cur !== 'TWD' ? `（${cur}）` : ''}${ty === 'adjust' ? '（正數增加、負數減少）' : ''}</span><input class="in num" id="t_amt" ${ty === 'adjust' ? 'type="number" inputmode="decimal" step="any"' : `type="text" inputmode="tel" data-calc autocomplete="off" placeholder="可直接打 20+100+150"`} value="${esc(t.amount)}" autofocus></label>
       <label class="f"><span>日期</span><input class="in" id="t_date" type="date" value="${esc(t.date)}"></label></div>
+      ${ty === 'expense' ? `<div class="row" style="gap:6px;margin:-6px 0 10px;flex-wrap:wrap;align-items:center"><span class="sub">加服務費</span>${[[10, '一成'], [5, '5%']].map(([p0, n0]) => `<button type="button" class="btn sm ${t._svc === p0 ? 'pri' : ''}" data-svc="${p0}">${n0}</button>`).join('')}<span class="sub" id="t_svch">${t._svc && t._svcBase ? `${money(t._svcBase)} ＋ 服務費 ${money((calcVal(t.amount) || 0) - t._svcBase)} ＝ ${money(calcVal(t.amount) || 0)}` : ''}</span></div>` : ''}
       ${(ty === 'expense' || ty === 'income' || ty === 'refund') && !split && t.date < ymOf(today()) + '-01' ? `<label class="chk"><input type="checkbox" id="t_off" ${t.offBook ? 'checked' : ''}>開始記帳以前的舊帳（只算進分析，不動帳戶餘額）</label>` : ''}
       <label class="f"><span>備註／品項（選填）</span><input class="in" id="t_note" value="${esc(t.note)}" placeholder="例如：便當、火鍋"></label>
       ${ty === 'expense' && !split ? `<div id="t_hint" class="sub" style="margin:-4px 0 10px;line-height:1.7"></div>${feat('prices') ? '<label class="chk" style="margin-top:-4px"><input type="checkbox" id="t_price">也記到價格本（品名用上面的備註）</label>' : ''}` : ''}
@@ -3069,6 +3071,9 @@ function txModal(tx = null, preset = {}, onSaved = null){
     const psel = body.querySelector('#t_person'); if (psel) psel.onchange = () => { read(); body.querySelector('#t_newpw').style.display = t.personId === '__new' ? '' : 'none'; };
     const sc = body.querySelector('#t_scene'); if (sc) sc.addEventListener('change', () => { t._sceneTouched = true; });
     body.querySelectorAll('[data-nw]').forEach(b => b.onclick = () => { read(); t.nw = t.nw === b.dataset.nw ? '' : b.dataset.nw; t._nwTouched = true; draw(); });
+    body.querySelectorAll('[data-svc]').forEach(b => b.onclick = () => { read(); const p0 = +b.dataset.svc; const base = t._svc && t._svcBase ? t._svcBase : (calcVal(t.amount) || 0); if (!(base > 0)) return toast('先輸入金額', 'err');
+      if (t._svc === p0){ t.amount = String(base); t._svc = 0; t._svcBase = null; } else { t._svc = p0; t._svcBase = base; t.amount = String(Math.round(base * (1 + p0 / 100))); } draw(); });
+    { const ai = body.querySelector('#t_amt'); if (ai) ai.addEventListener('input', () => { if (t._svc){ t._svc = 0; t._svcBase = null; body.querySelectorAll('[data-svc]').forEach(x => x.classList.remove('pri')); const h = body.querySelector('#t_svch'); if (h) h.textContent = ''; } }); }
     body.querySelectorAll('[data-mood]').forEach(b => b.onclick = () => { read(); t.mood = t.mood === b.dataset.mood ? '' : b.dataset.mood; draw(); });
     const onCat = () => { if (t.type === 'expense' || t.type === 'refund'){ const cn = cat(t.categoryId)?.name; const sl = C.settings.mealSlots.find(x => x.categoryId === t.categoryId) || (isMealCat(t.categoryId) && C.settings.mealSlots.find(x => x.name === cn)); if (sl) t.meal = sl.name; else if (!isMealCat(t.categoryId)) t.meal = ''; if (!t._nwTouched) t.nw = nwDefault(t.categoryId); } draw(); };
     const csel = body.querySelector('#t_cat'); if (csel) csel.onchange = () => { read(); onCat(); };
@@ -4868,7 +4873,7 @@ function groupPayModal(pre = {}){
   const known = peopleList().filter(p => !p.once);
   const ov = openModal('幫多人付', `<div class="sub" style="margin-bottom:8px">你先付了一筆錢，要跟好幾個人收回來。認識的人可以一個一個選；大型聚會、不是每個人都認識的，直接填人數就好。</div>
     <label class="f"><span>內容</span><input class="in" id="g_desc" value="${esc(pre.desc || '')}" placeholder="例如：尾牙聚餐、演唱會門票"></label>
-    <div class="fr"><label class="f"><span>總金額</span><input class="in num" id="g_total" type="text" inputmode="tel" data-calc value="${esc(pre.total || '')}"></label><label class="f"><span>日期</span><input class="in" type="date" id="g_date" value="${esc(pre.date || today())}"></label></div>
+    <div class="fr"><label class="f"><span>總金額</span><input class="in num" id="g_total" type="text" inputmode="tel" data-calc value="${esc(pre.total || '')}"><span class="row" style="gap:6px;margin-top:6px;align-items:center"><span class="sub">加服務費</span><button type="button" class="btn sm" data-gsvc="10">一成</button><button type="button" class="btn sm" data-gsvc="5">5%</button></span><span class="sub" id="g_svch"></span></label><label class="f"><span>日期</span><input class="in" type="date" id="g_date" value="${esc(pre.date || today())}"></label></div>
     <div class="fr"><label class="f"><span>付款帳戶</span><select class="in" id="g_acc">${accOptions(pre.accountId || defaultAcc())}</select></label><label class="f"><span>分類（你自己那份）</span><select class="in" id="g_cat">${catOptions('expense', pre.categoryId || '', true, '請選擇')}</select></label></div>
     <div class="seg"><button type="button" data-gm="list">一個一個選人</button><button type="button" data-gm="heads">只填人數</button></div>
     <div id="g_body"></div>
@@ -4900,7 +4905,11 @@ function groupPayModal(pre = {}){
     const oth = shares.reduce((x, y) => x + y, 0), my = T - oth;
     sm.innerHTML = `${eq ? `每人 <b>${money(n ? T / n : 0)}</b>・` : ''}你自己 <b class="${my < -0.5 ? 'neg' : ''}">${money(my)}</b>・要收回 <b>${money(oth)}</b>（${ppl.length} 人）${my < -0.5 ? '<div class="neg">大家的金額加起來超過總金額了</div>' : ''}`; return {ppl, shares, my}; };
   ov.querySelectorAll('[data-gm]').forEach(b => b.onclick = () => { mode = b.dataset.gm; draw(); });
-  q('g_total').addEventListener('input', calc); q('g_me').addEventListener('change', calc); draw();
+  let gBase = null, gP = 0; q('g_total').addEventListener('input', () => { gBase = null; gP = 0; ov.querySelectorAll('[data-gsvc]').forEach(x => x.classList.remove('pri')); q('g_svch').textContent = ''; calc(); });
+  ov.querySelectorAll('[data-gsvc]').forEach(b => b.onclick = () => { const p0 = +b.dataset.gsvc; const base = gBase != null ? gBase : tot(); if (!(base > 0)) return toast('先輸入總金額', 'err');
+    if (gP === p0){ q('g_total').value = base; gBase = null; gP = 0; q('g_svch').textContent = ''; } else { gBase = base; gP = p0; q('g_total').value = Math.round(base * (1 + p0 / 100)); q('g_svch').textContent = `${money(base)} ＋ 服務費 ${money(Math.round(base * p0 / 100))}`; }
+    ov.querySelectorAll('[data-gsvc]').forEach(x => x.classList.toggle('pri', +x.dataset.gsvc === gP)); calc(); });
+  q('g_me').addEventListener('change', calc); draw();
   ov.querySelector('[data-ok]').onclick = () => busy(ov.querySelector('[data-ok]'), async () => {
     const T = tot(), a = acc(val(ov, '#g_acc')), cat = val(ov, '#g_cat'), desc = val(ov, '#g_desc').trim(), date = val(ov, '#g_date') || today();
     if (!(T > 0)) return toast('請輸入總金額', 'err'); if (!a) return toast('請選擇帳戶', 'err');
