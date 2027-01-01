@@ -465,6 +465,10 @@ details.cosec[open]{padding-bottom:10px}
 .ccck{flex:0 0 26px;width:26px;height:26px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:#fff;font-size:15px;line-height:1;padding:0;cursor:pointer}
 .ccl.ckd .ccck{background:var(--accent-btn);border-color:var(--accent-btn)}
 .ccl.ckd .t b{color:var(--muted)}
+.aimc{display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font:inherit;color:var(--ink);cursor:pointer}
+.aimc b{font-size:16px}.aimc span{font-size:12.5px;color:var(--muted);line-height:1.4}
+.aimc.on{border-color:var(--accent-btn);background:var(--accent-soft)}
+.aiq{width:100%;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer}
 .combo{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding-bottom:2px}
 .combo::-webkit-scrollbar{display:none}
 .combo button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:13.5px;cursor:pointer;white-space:nowrap}
@@ -1097,15 +1101,14 @@ const AI_PROMPTS = [
 ];
 const aiOn = () => !(C.settings.aiProfile || {}).off;
 const aiPre = () => aiOn() ? aiRole() + '\n\n以下是我的記帳摘要：\n\n' : '';
-function aiRole(){ const st = C.settings.aiProfile || {}; const who = (AI_WHO.find(x => x[0] === st.who) || AI_WHO[1])[1]; const tone = st.tone === 'direct' ? '說話直接一點，不用客套，重點先講。' : '說話溫和，先肯定做得好的地方，再給建議。';
+function aiRole(){ const st = C.settings.aiProfile || {}; const who = (AI_WHO.find(x => x[0] === st.who) || AI_WHO[1])[1]; const tone = st.tone === 'direct' ? '說話直接一點，重點先講，不用客套。' : '說話溫和，不要說教。';
   return `請你當我的理財顧問。我是一般人，不是有錢人，身分是：${who}${st.note ? `（${st.note}）` : ''}。
-請照這些規則回答：
-1. 用國中生也聽得懂的話，不要用專業術語；真的要用，就用一句話解釋。
-2. 建議要符合台灣一般人的收入和生活，用幾百、幾千元來舉例，不要假設我有很多閒錢。
-3. 每個建議都要具體到「這個禮拜就能開始做」，並說大概可以省下或存下多少。
-4. 先顧好生活費和緊急預備金。不要推薦特定的投資商品、保險或貸款，也不要建議我借錢。
-5. ${tone}不要說教，也不要讓我覺得自己很糟。
-6. 分點回答，除非我要表格，總共不要超過 300 字。`; }
+回答時請注意：
+・用一般人聽得懂的話，少用專業術語，真的要用就順便解釋。
+・建議要符合台灣一般人的收入和生活，不要假設我有很多閒錢。
+・不要推薦特定的投資商品、保險或貸款。
+・${tone}
+・請依照我問的問題決定怎麼回答，不用每次都用同一種格式，也不用每次都給一樣的建議。`; }
 
 function aiReportText(m){
   const ms = monthStats(m), pm = addMonth(m, -1), ps = monthStats(pm), io = incomeOf(m); const L = [];
@@ -1261,33 +1264,67 @@ function improveLines(endM, n){ const L = []; if (!feat('improve')) return L; co
   if (act.length){ L.push('', '■ 我正在改善的事'); const ms = rangeMonths(endM, Math.max(3, n)); act.forEach(x => { if (!x.mt || x.mt.type === 'custom'){ L.push(`- ${x.title}${x.how ? `（做法：${x.how}）` : ''}：做到的月份 ${ms.filter(m => (x.done || {})[m]).length} / ${ms.length}`); return; }
     L.push(`- ${x.title}，目標每月 ${+x.target ? mtFmt(x.mt, x.target) : '未設'}，從 ${ymLabel(x.start)} 開始${x.how ? `，做法：${x.how}` : ''}：${ms.map(m => `${+m.slice(5)}月 ${mtFmt(x.mt, metricVal(x.mt, m))}`).join('、')}`); }); }
   return L; }
-function aiReportModal(m, mode = 'm'){
-  const nP = mode === 'q' ? 3 : mode === 'm' ? 1 : +mode || 1; const text = aiReportRangeText(m, nP);
+const AI_SHORT = [
+  ['這個月剩下的錢怎麼花', '請根據「這個月還剩多少錢、還有幾天」，告訴我接下來每天大概可以花多少，哪些地方要先省、哪些可以照常。'],
+  ['找出可以改的地方', '請從上面的資料，找出最值得改的 3 個地方。每一個都說：為什麼值得改、這個禮拜就能做的一個小動作、大概每個月能省下多少。'],
+  ['幫我訂下個月預算', '請根據上面的資料，幫我訂下個月每個分類的預算，用表格列出「分類／建議金額／跟這次比多或少」。總預算要比收入低，留一點存錢。'],
+  ['我改得怎麼樣', '上面有「我正在改善的事」和每個月的數字。請告訴我每一件改得怎麼樣；沒進步的，換一個更容易做到的方法；如果有一件可以先放下，也告訴我。'],
+  ['問題先改哪一個', '上面有「記帳本找到的問題」。請幫我排先後順序：哪一個最先改最划算、為什麼。每一個給一個我做得到的小目標。'],
+  ['我做得好的地方', '請先告訴我這段期間做得好的地方（就算很小也算），再給我 1～2 個下一步可以試試看的小建議。'],
+  ['直接講最大的問題', '請直接告訴我這段期間最大的一個問題是什麼、為什麼是它，還有我現在第一步該做什麼。不用客套。'],
+];
+const AI_LONG = [
+  ['我能存多少、怎麼開始', '請根據我的收支，告訴我：每個月實際上可以存多少、要怎麼開始（例如另開一個帳戶，發薪日自動轉帳）。用我這種收入做得到的方式說。'],
+  ['存錢目標來得及嗎', '上面有我的存錢目標和期限。請告訴我照現在的速度每個目標來得及嗎、每個月要存多少；來不及的話可以怎麼調整（延後、降低金額，或增加一點收入）。'],
+  ['緊急預備金夠嗎', '請根據我的每月支出，告訴我緊急預備金大概要存到多少、我現在大概可以撐幾個月、還要多久才存得到。'],
+  ['收入穩不穩定', '請看我的收入變化（包括加班、換工作、額外收入），告訴我收入穩不穩定，還有花費有沒有跟著收入一起變多。'],
+  ['跟之前比變了什麼', '請比較這段期間和之前（或去年同期）的差異：哪些變多、哪些變少、可能是什麼原因、哪些需要注意、哪些不用擔心。'],
+  ['想開始理財要先準備什麼', '我是理財新手。開始投資之前，請用簡單的話告訴我要先準備好哪些事（例如緊急預備金、先還清利息高的債），以及我現在做到哪一步了。不要推薦特定的商品。'],
+];
+function aiExtra(m, n, mode){ const L = []; const c = comp();
+  if (mode === 'short'){ const td = today(); const left = m === ymOf(td) ? daysIn(+td.slice(0, 4), +td.slice(5, 7) - 1) - +td.slice(8) + 1 : 0;
+    L.push('', '■ 接下來'); L.push(`現在可以自由花的錢 ${money(c.daily)}${left ? `，這個月還有 ${left} 天，平均每天可以花 ${money(Math.max(0, c.daily) / left)}` : ''}；信用卡還沒繳 ${money(c.liab)}`);
+    const todo = todoOpen().filter(x => x.due && x.due >= td && dayDiff(td, x.due) <= 30 && +x.amount).slice(0, 6); if (todo.length) L.push(`接下來要付的：${todo.map(x => `${x.name} ${money(x.amount)}（${mdLabel(x.due)}）`).join('、')}`); }
+  else { const ms = rangeMonths(m, n).filter(x => x <= ymOf(today())); const exp = ms.reduce((x, y) => x + monthStats(y).expense, 0), inc = ms.reduce((x, y) => x + monthStats(y).income, 0); const avgE = ms.length ? exp / ms.length : 0;
+    L.push('', '■ 長期的狀況'); L.push(`平均每月收入 ${money(ms.length ? inc / ms.length : 0)}、支出 ${money(avgE)}、存下 ${money(ms.length ? (inc - exp) / ms.length : 0)}`);
+    const have = Math.max(0, c.daily) + c.reserved; if (avgE) L.push(`現在手上的錢（可以自由花的＋存錢目標）共 ${money(have)}，大約夠用 ${(have / avgE).toFixed(1)} 個月的生活費`);
+    const fs = C.funds.filter(f => f.active !== false); if (fs.length){ L.push('', '■ 存錢目標'); fs.forEach(f => { const st = fundStatus(f); L.push(`- ${f.name}：目標 ${money(+f.target || 0)}，已經存 ${money(st.cur)}（${Math.round(st.pct)}%）${f.targetDate ? `，期限 ${f.targetDate}${st.monthly ? `，每月要存 ${money(st.monthly)}` : ''}` : ''}`); }); } }
+  return L; }
+function aiReportModal(m, period){
+  let nP = PERIODS.some(o => o[0] === +period) ? +period : 1, edited = false;
+  const pre = () => aiOn() ? aiRole() + '\n\n以下是我的記帳摘要：\n\n' : '';
+  const build = () => pre() + aiReportRangeText(m, nP) + '\n' + aiExtra(m, nP, 'short').join('\n') + (nP >= 3 ? '\n' + aiExtra(m, nP, 'long').join('\n') : '');
+  const chips = (list, k) => list.map(([n0], i) => `<button class="btn sm" data-aip="${k}${i}">${n0}</button>`).join('');
   const ov = openModal('給 AI 分析', `<div class="seg" style="margin-bottom:6px">${PERIODS.map(([k, nm]) => `<button type="button" data-aim="${k}" class="${k === nP ? 'on' : ''}">${nm}</button>`).join('')}</div>
-    <div class="sub" style="margin-bottom:8px">${rangeLabel(m, nP)}${nP > 1 ? '，會跟前一段同樣長的期間、去年同期比' : ''}。把這段複製貼到 Claude、ChatGPT 這類 AI，或直接按下面的問題按鈕，會連同問題一起複製。</div>
-    <textarea class="in" readonly style="width:100%;min-height:200px;font-size:13px;line-height:1.5">${esc(text)}</textarea>
+    <div class="sub" id="ai_rng" style="margin-bottom:8px"></div>
+    <textarea class="in" id="ai_txt" style="width:100%;min-height:200px;font-size:13px;line-height:1.5"></textarea>
+    <div class="sub" style="margin:2px 0 0">上面的內容可以直接改，例如刪掉不想給 AI 看的、補一句你的情況。</div>
     <div class="row" style="margin:12px 0 6px"><b>想讓 AI 幫你什麼？</b></div>
-    <div class="row" style="flex-wrap:wrap;gap:6px">${AI_PROMPTS.map(([n], i) => `<button class="btn sm" data-aip="${i}">${n}</button>`).join('')}</div>
-    <label class="chk" style="margin-top:10px"><input type="checkbox" id="ai_on" ${aiOn() ? 'checked' : ''}>附上顧問設定（讓 AI 用一般人聽得懂、做得到的方式回答）</label>
-    <div class="sub" id="ai_hint" style="margin-top:2px">按一個就會複製「${aiOn() ? '顧問設定＋' : ''}摘要＋問題」，到 AI 那邊直接貼上就好。</div>
-    <details class="more" style="margin-top:10px"><summary>顧問設定<span class="sub">　${esc((AI_WHO.find(x => x[0] === (C.settings.aiProfile || {}).who) || AI_WHO[1])[1])}・${(C.settings.aiProfile || {}).tone === 'direct' ? '說話直接' : '說話溫和'}</span></summary>
-      <div class="sub" style="margin:4px 0 8px">AI 會當一位「給一般人的理財顧問」，用聽得懂的話、做得到的方法回答，不會推銷投資或保險。</div>
-      <label class="f"><span>我是</span><select class="in" id="ai_who">${AI_WHO.map(([k, n]) => `<option value="${k}" ${((C.settings.aiProfile || {}).who || 'newjob') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <div class="sub" style="margin-bottom:4px">短期・生活</div><div class="row" style="flex-wrap:wrap;gap:6px">${chips(AI_SHORT, 's')}</div>
+    <div class="sub" style="margin:10px 0 4px">長遠・規劃</div><div class="row" style="flex-wrap:wrap;gap:6px">${chips(AI_LONG, 'l')}</div>
+    <label class="f" style="margin-top:12px"><span>要問 AI 的話（點上面的按鈕會填進來，也可以自己寫）</span><textarea class="in" id="ai_q" rows="3" style="width:100%" placeholder="例如：我下個月想存 5,000，要從哪裡省？"></textarea></label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="ai_on" ${aiOn() ? 'checked' : ''}>附上顧問設定（讓 AI 用一般人聽得懂、做得到的方式回答）</label>
+    <details class="more" id="ai_prof" style="margin-top:4px"><summary>顧問設定</summary>
+      <label class="f"><span>我是</span><select class="in" id="ai_who">${AI_WHO.map(([k, n1]) => `<option value="${k}" ${((C.settings.aiProfile || {}).who || 'newjob') === k ? 'selected' : ''}>${n1}</option>`).join('')}</select></label>
       <label class="f"><span>想補充的（選填）</span><input class="in" id="ai_note" value="${esc((C.settings.aiProfile || {}).note || '')}" placeholder="例如：一個人租屋、想存錢去日本、有在還學貸"></label>
-      <div class="f"><span class="sub">說話方式</span><div class="seg" style="margin:4px 0 0"><button type="button" data-aitone="soft" class="${(C.settings.aiProfile || {}).tone === 'direct' ? '' : 'on'}">溫和</button><button type="button" data-aitone="direct" class="${(C.settings.aiProfile || {}).tone === 'direct' ? 'on' : ''}">直接</button></div></div>
-      <details style="margin-top:8px"><summary class="sub">看 AI 會收到的顧問設定</summary><pre class="sub" id="ai_rolepre" style="white-space:pre-wrap;font-family:inherit;background:var(--soft);padding:8px 10px;border-radius:10px;margin:6px 0 0">${esc(aiRole())}</pre></details>
-    </details>`,
-    {wide:true, foot:'<button class="btn" data-close>關閉</button><span class="sp"></span><button class="btn pri" data-cpall>複製，我自己問</button>'});
-  const cp = async (t, msg) => { try { await navigator.clipboard.writeText(t); toast(msg, 'ok'); } catch(e){ ov.querySelector('textarea').select(); toast('請手動選取並複製', 'err'); } };
-  ov.querySelector('[data-cpall]').onclick = () => cp(aiPre() + text + '\n\n我想問：', '已複製，到 AI 貼上後接著打你想問的');
-  ov.querySelectorAll('[data-aim]').forEach(b => b.onclick = () => { if (+b.dataset.aim === nP) return; UI.imN = +b.dataset.aim; closeModal(ov); aiReportModal(m, b.dataset.aim); });
-  const saveProf = async patch => { const pf = {...(C.settings.aiProfile || {}), ...patch}; await saveSettings({aiProfile:pf}); const pre = ov.querySelector('#ai_rolepre'); if (pre) pre.textContent = aiRole(); const sm = ov.querySelector('details.more > summary .sub'); if (sm) sm.textContent = '　' + (AI_WHO.find(x => x[0] === (pf.who || 'newjob')) || AI_WHO[1])[1] + '・' + (pf.tone === 'direct' ? '說話直接' : '說話溫和'); };
-  ov.querySelector('#ai_on').onchange = e => { saveProf({off:!e.target.checked}); ov.querySelector('#ai_hint').textContent = `按一個就會複製「${e.target.checked ? '顧問設定＋' : ''}摘要＋問題」，到 AI 那邊直接貼上就好。`; const d = ov.querySelector('details.more'); if (d) d.style.display = e.target.checked ? '' : 'none'; };
-  { const d = ov.querySelector('details.more'); if (d && !aiOn()) d.style.display = 'none'; }
-  ov.querySelector('#ai_who').onchange = e => saveProf({who:e.target.value});
-  ov.querySelector('#ai_note').onchange = e => saveProf({note:e.target.value.trim()});
-  ov.querySelectorAll('[data-aitone]').forEach(b => b.onclick = () => { ov.querySelectorAll('[data-aitone]').forEach(x => x.classList.toggle('on', x === b)); saveProf({tone:b.dataset.aitone}); });
-  ov.querySelectorAll('[data-aip]').forEach(b => b.onclick = () => { const p = AI_PROMPTS[+b.dataset.aip]; cp(aiPre() + text + '\n\n我想請你：' + p[1], `已複製「${p[0]}」，到 AI 貼上就好`); });
+      <div class="f"><span class="sub">說話方式</span><div class="seg" style="margin:4px 0 0"><button type="button" data-aitone="soft" class="${(C.settings.aiProfile || {}).tone === 'direct' ? '' : 'on'}">溫和</button><button type="button" data-aitone="direct" class="${(C.settings.aiProfile || {}).tone === 'direct' ? 'on' : ''}">直接</button></div></div></details>`,
+    {wide:true, foot:'<button class="btn" data-close>關閉</button><span class="sp"></span><button class="btn" data-reset>還原內容</button><button class="btn pri" data-cpall>複製</button>'});
+  const q = id => ov.querySelector('#' + id); const ta = q('ai_txt');
+  const fill = () => { ta.value = build(); edited = false; q('ai_rng').textContent = `${rangeLabel(m, nP)}${nP > 1 ? '，會跟前一段同樣長的期間、去年同期比' : ''}`; ov.querySelectorAll('[data-aim]').forEach(b => b.classList.toggle('on', +b.dataset.aim === nP)); q('ai_prof').style.display = aiOn() ? '' : 'none'; };
+  const refill = async () => { if (edited && !(await confirmBox('你改過上面的內容，要換成新的嗎？改過的部分會不見。', '換成新的', false))) return false; fill(); return true; };
+  ta.addEventListener('input', () => { edited = true; });
+  const cp = async (t, msg) => { try { await navigator.clipboard.writeText(t); toast(msg, 'ok'); } catch(e){ ta.focus(); ta.select(); toast('請手動選取並複製', 'err'); } };
+  const all = () => ta.value.trim() + (q('ai_q').value.trim() ? '\n\n我想請你：' + q('ai_q').value.trim() : '');
+  ov.querySelectorAll('[data-aim]').forEach(b => b.onclick = async () => { if (+b.dataset.aim === nP) return; const old = nP; nP = +b.dataset.aim; if (!(await refill())) nP = old; else UI.imN = nP; });
+  ov.querySelectorAll('[data-aip]').forEach(b => b.onclick = () => { const k = b.dataset.aip; const it = (k[0] === 's' ? AI_SHORT : AI_LONG)[+k.slice(1)]; q('ai_q').value = it[1]; cp(all(), `已複製「${it[0]}」。想改的話，改完再按「複製」`); });
+  ov.querySelector('[data-cpall]').onclick = () => cp(all(), '已複製，到 AI 貼上就好');
+  ov.querySelector('[data-reset]').onclick = () => refill();
+  const saveProf = patch => saveSettings({aiProfile:{...(C.settings.aiProfile || {}), ...patch}});
+  q('ai_on').onchange = async e => { await saveProf({off:!e.target.checked}); if (!(await refill())){ } q('ai_prof').style.display = aiOn() ? '' : 'none'; };
+  q('ai_who').onchange = e => saveProf({who:e.target.value}).then(refill);
+  q('ai_note').onchange = e => saveProf({note:e.target.value.trim()}).then(refill);
+  ov.querySelectorAll('[data-aitone]').forEach(b => b.onclick = () => { ov.querySelectorAll('[data-aitone]').forEach(x => x.classList.toggle('on', x === b)); saveProf({tone:b.dataset.aitone}).then(refill); });
+  fill();
 }
 function cardInfo(a, flows){
   const rate = rateOf(a.currency || 'TWD');
@@ -1643,7 +1680,7 @@ function render(){
   if (MODE === 'local' && !LOCAL_PICK) banner = '<div class="banner">目前無法使用雲端資料庫，資料暫存在此瀏覽器。建議定期到「設定 → 資料備份」匯出備份。</div>';
   if (needsSetup()){ main.innerHTML = banner + vWelcome(); return; }
   const views = {pools:vPools, daily:vDaily, month:vMonth, fixed:vFixed, cards:() => vMoney('cards'), funds:() => vMoney('funds'), recurring:vFixed, wishlist:vWishlist, overview:vOverview, ledger:vLedger, meals:vMeals, money:vMoney, budget:vBudget, shared:vShared, prices:vPrices, restock:vRestock, points:() => `<div class="head"><div><h1>點數</h1><div class="sub">LINE Points、信用卡紅利、各家會員點數</div></div></div>${pointsCard()}`, members:() => `<div class="head"><div><h1>會員條碼</h1><div class="sub">結帳時點一下就能出示條碼</div></div></div>${memberCard()}`, online:() => `<div class="head"><div><h1>網購會員</h1><div class="sub">記在哪些網站有帳號、用什麼方式登入（不記密碼）</div></div></div>${onlineCard()}`, benefits:vBenefits, analysis:vAnalysis, review:vReview, yearly:vYearly, config:vConfig};
-  const mtop = `<div class="mtop"><b>我的記帳本</b><span class="sp"></span>${syncBadge()}${feat('benefits') && C.members.some(m => m.kind !== 'online') ? `<button type="button" class="eyeb" data-act="checkout" aria-label="結帳條碼" title="結帳條碼">${UIC.barcode}</button>` : ''}${eyeBtn()}<button type="button" class="mtopbtn" data-act="guide" aria-label="使用指南">${UIC.help}指南</button><a href="#config" class="${p === 'config' ? 'on' : ''}" aria-label="設定">${UIC.gear}設定</a></div>`;
+  const mtop = `<div class="mtop"><b>我的記帳本</b><span class="sp"></span>${syncBadge()}${(feat('benefits') && C.members.some(m => m.kind !== 'online')) || hourRate() > 0 ? `<button type="button" class="eyeb" data-act="checkout" aria-label="結帳" title="結帳：條碼、價格換算">${UIC.barcode}</button>` : ''}${eyeBtn()}<button type="button" class="mtopbtn" data-act="guide" aria-label="使用指南">${UIC.help}指南</button><a href="#config" class="${p === 'config' ? 'on' : ''}" aria-label="設定">${UIC.gear}設定</a></div>`;
   const tabs = grp && grp[3].length > 1 ? `<div class="tabs">${grp[3].map(([k, n]) => `<a href="#${k}" class="${k === p ? 'on' : ''}"><span class="tl">${n}</span><span class="ts">${TAB_SHORT[k] || n}</span>${navBadge(k)}</a>`).join('')}</div>` : '';
   try { main.innerHTML = `<div class="stick">${mtop}${tabs}</div>` + banner + views[p](); if (p === 'config') cfgFold(main); }
   catch(e){ console.error(e); main.innerHTML = '<div class="card">畫面產生錯誤：' + esc(e.message) + '</div>'; }
@@ -2721,11 +2758,14 @@ function guideBody(){
       ['薪資重複記了', '「記一筆」和「每月固定」都能記薪資。只要一邊記過，另一邊就會顯示「不用再記」；同一個月記到兩筆以上，本月待辦會提醒你確認。'],
       ['請假了，加班費會算錯嗎', '到「設定 → 薪資」的請假紀錄按「＋ 記請假」。會用日薪（月薪 ÷ 30）自動算扣多少：事假全扣、病假扣一半、特休不扣，也可以自己改。扣掉的錢會先算進去，加班費就不會被算少。'],
       ['看了數字還是不知道要怎麼做', '月底回顧最上面的「找問題・定改善」會列出可以改善的地方，可以選看 1 個月、2 個月、3 個月、半年、1 年。想改的按「我想改這個」設目標，之後每個月都看得到有沒有進步，總覽也會顯示「正在改善」。卡住了就按「給 AI 分析」，問 AI「我改得怎麼樣」。'],
+      ['想問 AI 短期還是長遠的建議', '「給 AI 分析」的問題分成「短期・生活」和「長遠・規劃」兩排。要看長一點，就把上面的期間選半年或 1 年。上面的內容和要問的話都可以直接改，改完按「複製」。'],
       ['AI 的回答太難懂、太遙遠', '「給 AI 分析」最下面的「顧問設定」可以選你的身分（學生打工、剛出社會、上班族、家庭主婦／主夫等）和說話方式。AI 會當一位給一般人的理財顧問，用聽得懂的話、做得到的方法回答，也不會推銷投資或保險。不想要的話，取消勾選「附上顧問設定」就好。'],
       ['花錢時的心情', '在「設定 → 功能開關 → 回顧與反思」打開。記一筆時點一下當下的心情，「普通」也可以選，不想選就跳過。總覽分析的消費頁會告訴你哪種心情花最多。'],
       ['大筆花費回顧', '在功能開關打開後，月底回顧會列出這個月比較大的花費（不含固定開銷），點選為什麼買、值不值得，不用打字。右上角可以改多少以上算大筆。'],
       ['電費每個月不一樣', '把電費放在「每月固定」記，記滿兩個月以上，固定收支頁上面就會出現「每月金額會變的帳單」，看比上次、比去年同月漲了多少。'],
       ['聚會的錢一直沒收齊', '多人代付過了兩週還沒收齊，本月待辦會提醒你還有幾人份沒收。'],
+      ['我幫他付、他也幫我付，怎麼互相抵', '例如你幫對方買衣服，對方請你吃飯，金額不一樣也可以。到「往來款項」，兩邊都有欠款的人旁邊會出現「互相抵掉」，按下去會先抵掉比較少的那一邊，只剩差額要處理，不會動到帳戶的錢。'],
+      ['這個東西要工作多久', '結帳時按右上角的條碼圖示，最上面就有價格換算，輸入價格就知道要工作多久。也可以到「設定 → 薪資」，工作紀錄選「正職（月薪）」或「PT・打工（時薪）」。下面會顯示你的時薪、日薪，還有價格換算器，輸入價格就知道要工作幾小時、幾天。'],
       ['幫好幾個人一起付錢', '到「往來款項」按「幫多人付」，或在記一筆勾「和別人一起付」後按「改成多人」。認識的人一個一個選，可以平分或每人不同金額；大型聚會選「只填人數」，每收到一個人按「收到 1 人」。'],
       ['用外幣借錢、還錢', '在外幣帳戶付的錢，往來款項會用原本的幣別記，例如「他欠你 ¥10,000」。用同一種幣別還，還多少就抵多少，不會因為匯率變動剩下零頭。用台幣還的話，會用當天匯率換算。'],
       ['待買的東西想排時間下單', '在等待購買清單按「排進待辦」，選哪天要下單。下單後在待辦按「買了」就會記帳，並移到已購買。'],
@@ -2815,7 +2855,7 @@ function ledgerRows(){
   }
   for (const st of Object.values(S.settle)){
     const a = acc(st.accountId), p = person(st.personId);
-    rows.push({key:'settle:' + st.id, date:st.date, type:'settle', title:(st.direction === 'out' ? '還款給 ' : '收回代墊款・') + (p ? p.name : ''), sub:(a ? a.name : '') + (st.direction === 'out' ? '・不列入支出' : '・不列入收入'), amount:(st.direction === 'out' ? -1 : 1) * st.amount * (+st.rate || 1), cls:'muted', accs:[st.accountId], created:st.createdAt || 0});
+    rows.push({key:'settle:' + st.id, date:st.date, type:'settle', title:(st.offset ? '互相抵掉・' : st.direction === 'out' ? '還款給 ' : '收回代墊款・') + (p ? p.name : ''), sub:(st.offset ? '沒有動到帳戶' : a ? a.name : '') + (st.direction === 'out' ? '・不列入支出' : '・不列入收入'), amount:(st.direction === 'out' ? -1 : 1) * st.amount * (+st.rate || 1), cls:'muted', accs:[st.accountId], created:st.createdAt || 0});
   }
   for (const h of Object.values(S.hist)) (h.rows || []).forEach((r, k) => rows.push({key:'hrow:' + h.id + ':' + k, date:r.date, type:'hist', title:r.note || catName(r.categoryId), sub:catName(r.categoryId) + ((r.tags || []).length ? '・' + tagTxt(r.tags) : '') + '・匯入的過往紀錄', amount:-(+r.amount || 0), cls:'', accs:[], cat:r.categoryId, tags:r.tags || [], created:-k, tag:'過往'}));
   return rows.sort((x, y) => x.date === y.date ? y.created - x.created : (x.date < y.date ? 1 : -1));
@@ -3395,15 +3435,27 @@ document.addEventListener('change', e => { if (e.target && e.target.classList &&
 const LABOR_GRADES = [29500,30300,31800,33300,34800,36300,38200,40100,42000,43900,45800];
 const HEALTH_GRADES = [29500,30300,31800,33300,34800,36300,38200,40100,42000,43900,45800,48200,50600,53000,55400,57800,60800,63800,66800,69800,72800,76500,80200,83900,87600,92100,96600,101100,105600,110100,115500,120900,126300,131700,137100,142500,147900,150000,156400,162800,169200,175600,182000,189500,197000,204500,212000,219500];
 const gradeOf = (g, v) => g.find(x => x >= v) || g[g.length - 1];
-function hourRate(){ const sc = salaryCalc(); if (!sc || !sc.net) return 0; return sc.net / (+salaryCfg().hours || 176); }
+function hourRate(){ const j = curJob(); if (j && j.pay === 'hour') return +j.rate || 0; const sc = j && +j.gross ? salaryCalcJob(j) : salaryCalc(); if (!sc || !sc.net) return 0; const h = salaryCfg().hours; return sc.net / ((typeof h === 'number' || typeof h === 'string') && +h ? +h : 176); }
+const dayHours = () => +salaryCfg().dayHours || 8;
 function workHours(a, force = false){ if (!feat('hours')) return ''; const r = hourRate(); const mn = salaryCfg().hourMin; const min = mn === '' || mn == null ? 300 : +mn; if (!r || !(a > 0) || (!force && a < min)) return ''; const h = a / r;
   return h < 1 ? `約 ${Math.max(1, Math.round(h * 60))} 分鐘的工作` : h < 16 ? `約 ${Math.round(h * 2) / 2} 小時的工作` : `約 ${Math.round(h / 8 * 2) / 2} 天的工作`; }
 function salaryCfg(){ return Object.assign({gross:0, laborGrade:'', healthGrade:'', dependents:0, pension:0, other:0, categoryId:''}, C.settings.salary || {}); }
+function wageBox(){ const r = hourRate(); if (!r) return ''; const j = curJob(); const pt = j && j.pay === 'hour'; const dh = dayHours();
+  return `<div style="margin-top:10px;padding:12px 14px;background:var(--accent-soft);border-radius:12px">
+    <div class="row" style="flex-wrap:wrap;gap:18px"><div><div class="sub">${pt ? '時薪' : '實領時薪（約）'}</div><b class="num" style="font-size:20px">${money(r)}</b></div><div><div class="sub">日薪（${dh} 小時）</div><b class="num" style="font-size:20px">${money(r * dh)}</b></div>${pt ? `<div><div class="sub">每月大約</div><b class="num" style="font-size:20px">${money(r * (+j.hours || 0))}</b></div>` : ''}</div>
+    <div class="sub" style="margin:4px 0 10px">${pt ? 'PT 用時薪算。' : '正職用「扣完勞健保的月薪 ÷ 每月工作時數」算。'}日薪＝時薪 × 一天工作幾小時。</div>
+    <b style="font-size:14px">價格換算器：這個東西要工作多久？</b>
+    <div class="row" style="gap:8px;margin-top:6px"><input class="in num" id="wg_in" type="text" inputmode="tel" placeholder="輸入價格，例如 3200" style="flex:1" data-wrate="${r}" data-dh="${dh}"></div>
+    <div id="wg_out" class="sub" style="margin-top:6px;font-size:15px;color:var(--ink)"></div></div>`; }
+document.addEventListener('input', e => { const t = e.target; if (!t || t.id !== 'wg_in') return; const v = calcVal(t.value) || 0, r = +t.dataset.wrate, dh = +t.dataset.dh, o = document.getElementById('wg_out'); if (!o) return;
+  if (!(v > 0) || !r){ o.textContent = ''; return; } const h = v / r; const mm = Math.round(h * 60);
+  const fr = +t.dataset.free; o.innerHTML = `要工作 <b>${h < 1 ? mm + ' 分鐘' : (h >= 10 ? Math.round(h) : Math.round(h * 10) / 10) + ' 小時'}</b>${h >= dh * 0.5 ? `，大約 <b>${Math.round(h / dh * 10) / 10} 天</b>` : ''}${fr ? `<div class="sub">是現在可以自由花的錢的 ${Math.max(1, Math.round(v / fr * 100))}%</div>` : ''}`; });
 function jobsRaw(cfg = salaryCfg()){ return Array.isArray(cfg.jobs) ? cfg.jobs.map(j => j.pay === 'hour' ? {...j, gross:Math.round((+j.rate || 0) * (+j.hours || 0))} : {...j}) : (+cfg.gross ? [{id:'job1', from:cfg.from || '', gross:+cfg.gross, name:''}] : []); }
 function jobsOf(cfg = salaryCfg()){ return jobsRaw(cfg).filter(j => +j.gross > 0).sort((a, b) => (a.from || '') < (b.from || '') ? -1 : (a.from || '') > (b.from || '') ? 1 : 0); }
 const curJob = () => { const js = jobsOf(); return js[js.length - 1] || null; };
 function jobFor(m){ let j = null; for (const x of jobsOf()) if (!x.from || x.from <= m) j = x; return j; }
-const hoursOf = m => ((salaryCfg().hours || {})[m]) || null;
+const hourLog = () => { const c0 = salaryCfg(); return c0.hourLog || (c0.hours && typeof c0.hours === 'object' ? c0.hours : {}); };
+const hoursOf = m => hourLog()[m] || null;
 function hourGross(j, m){ const h = hoursOf(m); if (!h) return null; return Math.round((+j.rate || 0) * (Math.max(0, (+h.h || 0) - (+h.ot || 0)) + (+h.ot || 0) * 1.34)); }
 function salaryCalcJob(j){ const cfg = salaryCfg(); const isCur = curJob() && j.id === curJob().id; return salaryCalc({...cfg, gross:+j.gross, laborGrade:isCur ? cfg.laborGrade : '', healthGrade:isCur ? cfg.healthGrade : ''}); }
 const jobLabel = (j, i) => j.name || `第 ${i + 1} 份工作`;
@@ -3426,7 +3478,7 @@ function salaryCatSet(){
 }
 const LEAVE_KINDS = [['事假', 1], ['病假', 0.5], ['生理假', 0.5], ['家庭照顧假', 1], ['特休', 0], ['婚假・喪假・公假', 0], ['其他', 1]];
 const leavesOf = () => Array.isArray(salaryCfg().leaves) ? salaryCfg().leaves : [];
-function dayWage(m){ const cfg = salaryCfg(); if (+cfg.dayWage) return +cfg.dayWage; const j = jobFor(m || ymOf(today())) || curJob(); if (j && j.pay === 'hour') return Math.round((+j.rate || 0) * 8); return j ? Math.round(+j.gross / 30) : 0; }
+function dayWage(m){ const cfg = salaryCfg(); if (+cfg.dayWage) return +cfg.dayWage; const j = jobFor(m || ymOf(today())) || curJob(); if (j && j.pay === 'hour') return Math.round((+j.rate || 0) * dayHours()); return j ? Math.round(+j.gross / 30) : 0; }
 function hoursModal(m){
   const j = jobFor(m) || curJob(); const h = hoursOf(m) || {h:'', ot:''};
   const ov = openModal(`${ymLabel(m)} 工時`, `<div class="sub" style="margin-bottom:8px">時薪 ${money(+(j || {}).rate || 0)}。填這個月實際工作的時數，就能分出本薪和加班費。</div>
@@ -3436,8 +3488,8 @@ function hoursModal(m){
     {foot:`${hoursOf(m) ? '<button class="btn dng" data-del>清除</button>' : ''}<span class="sp"></span><button class="btn" data-close>取消</button><button class="btn pri" data-ok>儲存</button>`});
   const q = id => ov.querySelector('#' + id); const est = () => { const r = +(j || {}).rate || 0, hh = +q('hr_h').value || 0, oo = +q('hr_ot').value || 0; const g = Math.round(r * (Math.max(0, hh - oo) + oo * 1.34)); const sc = g ? salaryCalc({...salaryCfg(), gross:g, laborGrade:'', healthGrade:''}) : null; q('hr_est').innerHTML = g ? `估計應發 <b>${money(g)}</b>，扣勞健保後大約實領 <b>${money(sc ? sc.net : g)}</b>` : ''; };
   ['hr_h', 'hr_ot'].forEach(id => q(id).addEventListener('input', est)); est();
-  ov.querySelector('[data-ok]').onclick = () => busy(ov.querySelector('[data-ok]'), async () => { const hs = {...(salaryCfg().hours || {})}; hs[m] = {h:+q('hr_h').value || 0, ot:+q('hr_ot').value || 0}; await saveSettings({salary:{...salaryCfg(), hours:hs}}); closeModal(ov); toast('已記下工時', 'ok'); });
-  const d = ov.querySelector('[data-del]'); if (d) d.onclick = () => busy(d, async () => { const hs = {...(salaryCfg().hours || {})}; delete hs[m]; await saveSettings({salary:{...salaryCfg(), hours:hs}}); closeModal(ov); });
+  ov.querySelector('[data-ok]').onclick = () => busy(ov.querySelector('[data-ok]'), async () => { const hs = {...hourLog()}; hs[m] = {h:+q('hr_h').value || 0, ot:+q('hr_ot').value || 0}; const c1 = {...salaryCfg(), hourLog:hs}; if (c1.hours && typeof c1.hours === 'object') delete c1.hours; await saveSettings({salary:c1}); closeModal(ov); toast('已記下工時', 'ok'); });
+  const d = ov.querySelector('[data-del]'); if (d) d.onclick = () => busy(d, async () => { const hs = {...hourLog()}; delete hs[m]; const c1 = {...salaryCfg(), hourLog:hs}; if (c1.hours && typeof c1.hours === 'object') delete c1.hours; await saveSettings({salary:c1}); closeModal(ov); });
 }
 const leaveDeduct = m => leavesOf().filter(l => (l.month || ymOf(l.date)) === m).reduce((x, l) => x + (+l.deduct || 0), 0);
 function leaveModal(l = null){
@@ -3461,10 +3513,10 @@ function leaveModal(l = null){
 function leaveListHtml(){ const ls = leavesOf().slice(0, 12); const y = ymOf(today()).slice(0, 4); const yl = leavesOf().filter(l => (l.date || '').startsWith(y));
   const byK = {}; yl.forEach(l => byK[l.kind] = (byK[l.kind] || 0) + (+l.days || 0));
   return `<div style="margin:12px 0 4px"><div class="row"><b>請假紀錄</b><span class="sp"></span>${RO ? '' : '<button class="btn sm" data-act="leaveNew">＋ 記請假</button>'}</div>
-    <div class="sub" style="margin:2px 0 6px">請假扣的薪水會先扣掉，再算加班費，才不會把加班費算少了。日薪：${dayWage() ? money(dayWage()) : '—'}${+salaryCfg().dayWage ? '（自己填的）' : '（月薪 ÷ 30）'}</div>
+    <div class="sub" style="margin:2px 0 6px">請假扣的薪水會先扣掉，再算加班費，才不會把加班費算少了。日薪：${dayWage() ? money(dayWage()) : '—'}${+salaryCfg().dayWage ? '（自己填的）' : curJob() && curJob().pay === 'hour' ? `（時薪 × ${dayHours()} 小時）` : '（月薪 ÷ 30）'}</div>
     ${Object.keys(byK).length ? `<div class="sub" style="margin-bottom:6px">${y} 年：${Object.entries(byK).map(([k, v]) => `${k} ${v} 天`).join('、')}</div>` : ''}
     ${ls.length ? `<div class="list">${ls.map(l => `<div class="it" data-act="leaveEdit" data-id="${l.id}"><div class="t"><b style="font-weight:500">${esc(l.kind)} ${l.days} 天</b><div class="sub">${mdLabel(l.date)}${l.note ? '・' + esc(l.note) : ''}${(l.month || ymOf(l.date)) !== ymOf(l.date) ? `・扣在 ${+l.month.slice(5)} 月薪水` : ''}</div></div><b class="num sens ${+l.deduct ? 'neg' : ''}">${+l.deduct ? '−' + money(l.deduct) : '不扣'}</b></div>`).join('')}</div>` : ''}
-    <label class="f" style="margin-top:8px"><span class="sub">日薪（選填，有自己的算法再填）</span><input class="in num" type="number" inputmode="numeric" data-sal="dayWage" value="${esc(salaryCfg().dayWage || '')}" placeholder="${dayWage() ? '自動：' + Math.round((curJob() ? +curJob().gross : 0) / 30) : '月薪 ÷ 30'}"></label></div>`; }
+    <label class="f" style="margin-top:8px"><span class="sub">日薪（選填，有自己的算法再填）</span><input class="in num" type="number" inputmode="numeric" data-sal="dayWage" value="${esc(salaryCfg().dayWage || '')}" placeholder="${(() => { const j = curJob(); if (!j) return '月薪 ÷ 30'; return '自動：' + (j.pay === 'hour' ? Math.round((+j.rate || 0) * dayHours()) : Math.round(+j.gross / 30)); })()}"></label></div>`; }
 function incomeOf(month){
   const set = salaryCatSet(); const its = comp().items.filter(i => i.kind === 'income' && ymOf(i.date) === month);
   let salary = 0, other = 0, extra = 0;
@@ -3533,7 +3585,7 @@ function cfgSalaryHtml(){ return `  ${(() => { const cfg = salaryCfg(), sc = sal
     const jr = jobsRaw(cfg);
     return `<div class="card" style="margin-top:16px"><h2>薪資</h2><div class="sub" style="margin-bottom:8px">填月薪後會算出扣掉勞健保的實領。實際領到多出來的，會算成加班費。</div>
     <div style="margin-bottom:10px"><b>工作紀錄</b><div class="sub" style="margin:2px 0 6px">每換一份工作就新增一行。每個月會用當時那份工作的月薪來算。</div>
-      ${jr.map((j, i) => `<div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:wrap"><input class="in" style="flex:1 1 120px" type="month" data-job="${i}" data-jk="from" value="${esc(j.from || '')}" aria-label="從哪個月開始"><select class="in" style="flex:0 1 84px" data-job="${i}" data-jk="pay" aria-label="月薪或時薪"><option value="month">月薪</option><option value="hour" ${j.pay === 'hour' ? 'selected' : ''}>時薪</option></select>${j.pay === 'hour' ? `<input class="in num" style="flex:1 1 80px" type="number" inputmode="numeric" data-job="${i}" data-jk="rate" value="${esc(j.rate || '')}" placeholder="時薪" aria-label="時薪"><input class="in num" style="flex:1 1 90px" type="number" inputmode="numeric" data-job="${i}" data-jk="hours" value="${esc(j.hours || '')}" placeholder="每月約幾小時" aria-label="每月大約工時"><span class="sub" style="flex:1 1 100%;margin-top:-2px">時薪 × 每月大約時數 ≈ 月收入 ${money(Math.round((+j.rate || 0) * (+j.hours || 0)))}</span>` : `<input class="in num" style="flex:1 1 100px" type="number" inputmode="numeric" data-job="${i}" data-jk="gross" value="${esc(j.gross || '')}" placeholder="月薪" aria-label="月薪">`}<input class="in" style="flex:2 1 120px" data-job="${i}" data-jk="name" value="${esc(j.name || '')}" placeholder="名稱（選填）" aria-label="名稱"><button class="btn sm" data-act="jobDel" data-i="${i}" aria-label="刪除">✕</button></div>`).join('')}
+      ${jr.map((j, i) => `<div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:wrap"><input class="in" style="flex:1 1 120px" type="month" data-job="${i}" data-jk="from" value="${esc(j.from || '')}" aria-label="從哪個月開始"><select class="in" style="flex:1 1 150px" data-job="${i}" data-jk="pay" aria-label="正職或 PT"><option value="month">正職（月薪）</option><option value="hour" ${j.pay === 'hour' ? 'selected' : ''}>PT・打工（時薪）</option></select>${j.pay === 'hour' ? `<input class="in num" style="flex:1 1 80px" type="number" inputmode="numeric" data-job="${i}" data-jk="rate" value="${esc(j.rate || '')}" placeholder="時薪" aria-label="時薪"><input class="in num" style="flex:1 1 90px" type="number" inputmode="numeric" data-job="${i}" data-jk="hours" value="${esc(j.hours || '')}" placeholder="每月約幾小時" aria-label="每月大約工時"><span class="sub" style="flex:1 1 100%;margin-top:-2px">時薪 × 每月大約時數 ≈ 月收入 ${money(Math.round((+j.rate || 0) * (+j.hours || 0)))}</span>` : `<input class="in num" style="flex:1 1 100px" type="number" inputmode="numeric" data-job="${i}" data-jk="gross" value="${esc(j.gross || '')}" placeholder="月薪" aria-label="月薪">`}<input class="in" style="flex:2 1 120px" data-job="${i}" data-jk="name" value="${esc(j.name || '')}" placeholder="名稱（選填）" aria-label="名稱"><button class="btn sm" data-act="jobDel" data-i="${i}" aria-label="刪除">✕</button></div>`).join('')}
       <div class="row"><button class="btn sm" data-act="jobAdd">${jr.length ? '＋ 換工作了' : '＋ 填第一份工作'}</button><span class="sub">月份：開始領這份薪水的月份。第一份以前的月份不拆加班費。時薪的工作，每個月填實際工時就能分出加班費。</span></div>
       ${curJob() && curJob().pay === 'hour' ? `<div class="row" style="margin-top:8px;gap:8px"><span class="sub">${ymLabel(ymOf(today()))}${hoursOf(ymOf(today())) ? `工時：${hoursOf(ymOf(today())).h} 小時${+hoursOf(ymOf(today())).ot ? `（加班 ${hoursOf(ymOf(today())).ot}）` : ''}` : '還沒填工時'}</span><span class="sp"></span><button class="btn sm" data-act="hoursEdit" data-m="${ymOf(today())}">填工時</button></div>` : ''}</div>
     <div class="fxset" style="border-top:0;padding-top:0">
@@ -3542,9 +3594,11 @@ function cfgSalaryHtml(){ return `  ${(() => { const cfg = salaryCfg(), sc = sal
       <label><span class="sub">健保眷屬人數</span><input class="in num" type="number" inputmode="numeric" min="0" max="3" data-sal="dependents" value="${esc(cfg.dependents || 0)}"></label>
       <label><span class="sub">勞退自提（0～6%）</span><input class="in num" type="number" inputmode="numeric" min="0" max="6" data-sal="pension" value="${esc(cfg.pension || 0)}"></label>
       <label><span class="sub">其他固定扣款（例如福利金）</span><input class="in num" type="number" inputmode="numeric" data-sal="other" value="${esc(cfg.other || '')}" placeholder="0"></label>
-      <label><span class="sub">每月工作時數（換算時薪用）</span><input class="in num" type="number" inputmode="numeric" data-sal="hours" value="${esc(cfg.hours || '')}" placeholder="176（8 小時 × 22 天）"></label>
+      <label><span class="sub">每月工作時數（換算時薪用）</span><input class="in num" type="number" inputmode="numeric" data-sal="hours" value="${esc(typeof cfg.hours === 'object' ? '' : cfg.hours || '')}" placeholder="176（8 小時 × 22 天）"></label>
       <label><span class="sub">多少錢以上換算成工時</span><input class="in num" type="number" inputmode="numeric" data-sal="hourMin" value="${esc(cfg.hourMin ?? '')}" placeholder="300"></label>
+      <label><span class="sub">一天工作幾小時（換算日薪用）</span><input class="in num" type="number" inputmode="decimal" data-sal="dayHours" value="${esc(cfg.dayHours || '')}" placeholder="8"></label>
       <label><span class="sub">薪水記在哪個收入分類</span><select class="in" data-sal="categoryId">${catOptions('income', cfg.categoryId, true, '自動（名稱有「薪」的分類）')}</select></label></div>
+    ${wageBox()}
     ${sc ? `<div class="row" style="flex-wrap:wrap;gap:14px;margin-top:8px;padding:10px 12px;background:var(--soft,#f4f1ea);border-radius:12px">
       <div><div class="sub">月薪</div><b class="num">${money(sc.gross)}</b></div><div><div class="sub">勞保自付</div><b class="num neg">−${money(sc.labor)}</b></div><div><div class="sub">健保自付</div><b class="num neg">−${money(sc.health)}</b></div>
       ${sc.pension ? `<div><div class="sub">勞退自提</div><b class="num neg">−${money(sc.pension)}</b></div>` : ''}${sc.other ? `<div><div class="sub">其他扣款</div><b class="num neg">−${money(sc.other)}</b></div>` : ''}
@@ -4777,7 +4831,7 @@ function vShared(){
   <div class="grid g3" style="margin-bottom:16px">
     <div class="stat"><div class="k">別人欠我（累積未收）${pf ? '・' + esc(person(pf)?.name || '') : ''}</div><div class="v num ${totRecv > 0.5 ? 'pos' : ''}">${money(totRecv)}</div></div>
     <div class="stat"><div class="k">我欠別人（累積未還）${pf ? '・' + esc(person(pf)?.name || '') : ''}</div><div class="v num ${totPay > 0.5 ? 'neg' : ''}">${money(totPay)}</div>${estN ? `<div class="sub">其中 ${estN} 筆是估計金額，確定後點該筆修改</div>` : ''}</div>
-    ${per.map(x => { const net = x.recv - x.pay; return `<div class="stat" style="cursor:pointer" data-act="pfilter" data-id="${x.p.id}"><div class="k">${esc(x.p.name)} ${pf === x.p.id ? '<span class="tag g">篩選中</span>' : ''}</div>
+    ${per.map(x => { const net = x.recv - x.pay; return `<div class="stat" style="cursor:pointer" data-act="pfilter" data-id="${x.p.id}"><div class="k">${esc(x.p.name)} ${pf === x.p.id ? '<span class="tag g">篩選中</span>' : ''}${x.recv > 0.5 && x.pay > 0.5 && !RO ? `<button class="btn sm" data-act="offsetP" data-id="${x.p.id}" style="float:right;margin:-4px -4px 0 0">互相抵掉</button>` : ''}</div>
       <div class="v num ${net > 0.5 ? 'pos' : net < -0.5 ? 'neg' : ''}">${Math.abs(net) < 0.5 ? '已結清' : net > 0 ? '欠你 ' + money(net) : '你欠 ' + money(-net)}</div>
       <div class="sub">${x.recv > 0.5 && x.pay > 0.5 ? `應收 ${money(x.recv)}・應付 ${money(x.pay)}` : ''}${x.creditIn > 0.5 ? ` 未核銷收款 ${money(x.creditIn)}` : ''}${x.creditOut > 0.5 ? ` 未核銷還款 ${money(x.creditOut)}` : ''}${Object.keys(x.fx).length ? `<div>${Object.entries(x.fx).map(([cu, v]) => v > 0 ? `外幣：他欠你 ${cmoney(v, cu)}` : `外幣：你欠他 ${cmoney(-v, cu)}`).join('・')}</div>` : ''}</div></div>`; }).join('')}
   </div>
@@ -4800,7 +4854,7 @@ function vShared(){
         <div class="a num ${r.left > 0.5 ? (out ? 'neg' : 'pos') : 'muted'}">${r.left > 0.5 ? (out ? '應還 ' : '未收 ') + (s.est ? '約 ' : '') + (s.currency && s.currency !== 'TWD' ? cmoney(r.leftO, s.currency) + `<div class="sub">約 ${money(r.left)}</div>` : money(r.left)) : '—'}${s.heads && !out && r.left > 0.5 && !RO ? `<div><button class="btn sm" data-act="headRecv" data-id="${s.id}" style="margin-top:4px">收到 1 人</button></div>` : ''}</div></div>`; }).join('')}</div></div>`;
   }).join('') || '<div class="card empty">尚無紀錄</div>'}
   <div class="card"><h2>收款與還款紀錄</h2><div class="list">${settles.map(st => { const a = acc(st.accountId); const al = Object.values(S.alloc).filter(x => x.settleId === st.id); const left = c.settleLeft[st.id] || 0; const out = st.direction === 'out';
-    return `<div class="it" data-act="editSettle" data-id="${st.id}"><div class="t"><b>${out ? '還款給 ' + esc(person(st.personId)?.name || '') : esc(person(st.personId)?.name || '') + ' 匯款給我'}</b> ${left > 0.5 ? `<span class="tag w">未核銷 ${money(left)}</span>` : '<span class="tag g">已核銷</span>'}<div class="sub">${mdLabel(st.date)}・${esc(a ? a.name : '')}・核銷 ${al.length} 筆${st.note ? '・' + esc(st.note) : ''}</div></div><div class="a num ${out ? '' : 'pos'}">${out ? '-' : '+'}${money(st.amount)}</div></div>`; }).join('') || '<div class="empty">尚無紀錄</div>'}</div></div>`;
+    return `<div class="it" data-act="editSettle" data-id="${st.id}"><div class="t"><b>${st.offset ? (out ? '互相抵掉（你欠的）・' : '互相抵掉（他欠的）・') + esc(person(st.personId)?.name || '') : out ? '還款給 ' + esc(person(st.personId)?.name || '') : esc(person(st.personId)?.name || '') + ' 匯款給我'}</b> ${left > 0.5 ? `<span class="tag w">未核銷 ${money(left)}</span>` : '<span class="tag g">已核銷</span>'}<div class="sub">${mdLabel(st.date)}・${st.offset ? '沒有動到帳戶' : esc(a ? a.name : '')}・核銷 ${al.length} 筆${st.note ? '・' + esc(st.note) : ''}</div></div><div class="a num ${out ? '' : 'pos'}">${out ? '-' : '+'}${money(st.amount)}</div></div>`; }).join('') || '<div class="empty">尚無紀錄</div>'}</div></div>`;
 }
 async function ensurePerson(ov){
   const sel = val(ov, '#s_person');
@@ -4863,6 +4917,27 @@ function groupPayModal(pre = {}){
       for (let i = 0; i < ids.length; i++){ const sh = r2(r.shares[i]), my = i === 0 ? r2(Math.max(0, r.my)) : 0; await put('shared', uid(), {...base, total:r2(sh + my), personId:ids[i], myShare:my, otherShare:sh, createdAt:Date.now() + i}); }
     }
     closeModal(ov); toast('已記錄，到「往來款項」看誰還沒給'); });
+}
+function offsetItems(pid){ const c = comp(); const L = Object.values(S.shared).filter(s => s.personId === pid && (c.sh[s.id]?.left || 0) > 0.5).sort((a, b) => a.date < b.date ? -1 : 1);
+  return {inn:L.filter(s => shDir(s) === 'in'), out:L.filter(s => shDir(s) === 'out'), c}; }
+function offsetModal(pid){
+  const p = person(pid); const {inn, out, c} = offsetItems(pid); const R = inn.reduce((x, s) => x + c.sh[s.id].left, 0), P = out.reduce((x, s) => x + c.sh[s.id].left, 0); const amt = r2(Math.min(R, P));
+  if (!(amt > 0.5)) return toast('沒有可以互相抵掉的', 'err');
+  const li = l => l.map(s => `<div class="it" style="gap:8px"><div class="t" style="min-width:0"><b style="font-weight:500">${esc(s.desc || catName(s.categoryId))}</b><div class="sub">${mdLabel(s.date)}${s.currency && s.currency !== 'TWD' ? '・' + cmoney(c.sh[s.id].leftO, s.currency) : ''}</div></div><b class="num">${money(c.sh[s.id].left)}</b></div>`).join('');
+  const net = R - P;
+  const ov = openModal(`和 ${esc(p ? p.name : '')} 互相抵掉`, `<div class="sub" style="margin-bottom:10px">你幫他付的，和他幫你付的，金額不一樣也沒關係。互相抵掉 ${money(amt)} 之後，只要處理剩下的差額就好，不會動到任何帳戶的錢。</div>
+    <div class="grid g2" style="gap:10px;margin-bottom:10px"><div class="stat" style="margin:0"><div class="k">他欠你</div><div class="v num pos">${money(R)}</div></div><div class="stat" style="margin:0"><div class="k">你欠他</div><div class="v num neg">${money(P)}</div></div></div>
+    <details class="more"><summary>他欠你的 ${inn.length} 筆</summary><div class="list">${li(inn)}</div></details>
+    <details class="more"><summary>你欠他的 ${out.length} 筆</summary><div class="list">${li(out)}</div></details>
+    <div class="card" style="background:var(--soft);border:none;box-shadow:none;padding:12px 14px;margin-top:10px">抵掉 <b>${money(amt)}</b> 之後：<b class="${net > 0.5 ? 'pos' : net < -0.5 ? 'neg' : ''}">${Math.abs(net) < 0.5 ? '剛好兩清' : net > 0 ? `他還欠你 ${money(net)}` : `你還欠他 ${money(-net)}`}</b></div>`,
+    {foot:'<span class="sp"></span><button class="btn" data-close>取消</button><button class="btn pri" data-ok>互相抵掉</button>'});
+  ov.querySelector('[data-ok]').onclick = () => busy(ov.querySelector('[data-ok]'), async () => {
+    const pair = uid(), now = Date.now(), date = today(); const ids = {in:uid(), out:uid()};
+    for (const dir of ['in', 'out']) await put('settle', ids[dir], {date, personId:pid, direction:dir, amount:amt, accountId:'', currency:'TWD', rate:1, offset:pair, note:'互相抵掉', createdAt:now});
+    for (const [dir, list] of [['in', inn], ['out', out]]){ let left = amt;
+      for (const s0 of list){ if (left < 0.005) break; const r = comp().sh[s0.id]; const v = r2(Math.min(left, r.left)); const rate = +s0.rate || 1; const full = Math.abs(v - r.left) < 0.006;
+        await put('alloc', uid(), {settleId:ids[dir], sharedId:s0.id, sv:v, orig:full ? r.leftO : r2(v / rate), amount:full ? r2(r.leftO * rate) : v, createdAt:now}); left = r2(left - v); } }
+    closeModal(ov); toast(Math.abs(net) < 0.5 ? '已互相抵掉，兩清了' : `已互相抵掉，${net > 0 ? '他還欠你 ' + money(net) : '你還欠他 ' + money(-net)}`, 'ok'); });
 }
 function sharedModal(s = null, preset = {}){
   const isNew = !s; s = s ? {...s} : {date:today(), accountId:defaultAcc(), personId:UI.sharedPerson || (C.people[0] || {}).id || '', payer:'me', split:'equal', scene:C.settings.dailyScene || '日常', ...preset};
@@ -5041,13 +5116,14 @@ const isCarrier = m => /^\//.test(m.code || '') || /載具|手機條碼/.test(m.
 function checkoutShow(){
   const ms = byOrd(C.members.filter(m => m.kind !== 'online').slice().sort((a, b) => (b.uses || 0) - (a.uses || 0) || (a.name < b.name ? -1 : 1)));
   const car = ms.filter(isCarrier), mem = ms.filter(m => !isCarrier(m));
-  if (!ms.length) return toast('還沒有條碼，到「優惠 → 條碼」新增', 'warn');
+  const hr = hourRate(); if (!ms.length && !hr) return toast('還沒有條碼，到「優惠 → 條碼」新增', 'warn');
   const card = m => `<div style="background:#fff;padding:14px 10px 10px;border-radius:12px">${barcodeSvg(m.code, m.fmt, 110)}<div style="text-align:center;font:600 19px/1.4 ui-monospace,Menlo,monospace;letter-spacing:2px;color:#000;margin-top:8px;word-break:break-all">${esc(m.code)}</div></div>`;
   const sec = (k, title, body, open) => `<details class="cosec" data-fold="co-${k}" ${foldOpen('co-' + k, open) ? 'open' : ''}><summary class="row" style="cursor:pointer;list-style:none;padding:8px 2px"><b style="font-weight:600">${title}</b><span class="sp"></span><i class="fchev" aria-hidden="true">›</i></summary>${body}</details>`;
   const carBody = car.length ? (car.length === 1 ? card(car[0]) : car.map(m => `<div class="sub" style="margin:6px 0 4px">${esc(m.name)}</div>${card(m)}`).join('')) : '<div class="sub" style="padding:4px 2px 8px">還沒有載具。到「優惠 → 條碼」新增時選「電子發票載具」。</div>';
   const memBody = mem.length ? `${mem.length > 1 ? `<div class="mbchips">${mem.map((m, i) => `<button type="button" data-dot="${i}" class="${i ? '' : 'on'}">${esc(m.name)}</button>`).join('')}</div>` : ''}<div class="mbcar">${mem.map(m => `<div class="mbslide" data-id="${m.id}"><div class="sub" style="text-align:center;margin-bottom:6px"><b style="color:var(--ink);font-weight:600">${esc(m.name)}</b>${m.note ? '・' + esc(m.note) : ''}</div>${card(m)}</div>`).join('')}</div>
     ${mem.length > 1 ? `<div class="sub" style="text-align:center;margin-top:6px">點上面的店名，或左右滑動</div>` : ''}` : '<div class="sub" style="padding:4px 2px 8px">還沒有會員條碼。</div>';
-  const ov = openModal('結帳條碼', sec('car', '電子發票載具', carBody, true) + sec('mem', '會員', memBody, true) + '<div class="sub" style="margin-top:10px">把螢幕亮度調高比較好掃。</div>',
+  const conv = hr ? `<div style="padding:2px 2px 10px"><input class="in num" id="wg_in" type="text" inputmode="tel" placeholder="輸入價格，例如 1280" data-wrate="${hr}" data-dh="${dayHours()}" data-free="${Math.max(0, comp().daily)}"><div id="wg_out" class="sub" style="margin-top:6px;font-size:15px;color:var(--ink)"></div><div class="sub" style="margin-top:2px">用你的時薪 ${money(hr)} 算</div></div>` : '';
+  const ov = openModal(ms.length ? '結帳' : '價格換算', (conv ? sec('conv', '這個要工作多久？', conv, !ms.length) : '') + (ms.length ? sec('car', '電子發票載具', carBody, true) + sec('mem', '會員', memBody, true) + '<div class="sub" style="margin-top:10px">把螢幕亮度調高比較好掃。</div>' : ''),
     {foot:'<button class="btn" data-go2="members">管理條碼</button><span class="sp"></span><button class="btn pri" data-close>完成</button>'});
   ov.querySelector('[data-go2]').onclick = () => { closeModal(ov); location.hash = '#members'; };
   const car0 = ov.querySelector('.mbcar'); const dots = [...ov.querySelectorAll('[data-dot]')]; const chips = ov.querySelector('.mbchips'); let last = 0;
@@ -5968,8 +6044,8 @@ async function importJson(file){
 const ACTIONS = {
   seed: el => busy(el, async () => { await seedDefaults(); toast('預設設定已建立，接著新增你的銀行帳戶吧'); location.hash = '#money'; }),
   newTx: () => { if (!C.accounts.length) return toast('請先新增帳戶', 'err'); txModal(); },
-  ccStmt: el => ccStmtModal(el.dataset.id), imNew: () => improveModal({}), imEdit: el => { const x = improves().find(y => y.id === el.dataset.id); if (!x) return; improveModal({}, x); setTimeout(() => { const f = document.querySelector('.ov:last-child .mft'); if (f && x.status === 'active') f.insertAdjacentHTML('afterbegin', '<button class="btn" data-imdone>改好了</button><button class="btn" data-imlater>之後再改</button>'); const ov = document.querySelector('.ov:last-child'); const st = v => saveImproves(improves().map(y => y.id === x.id ? {...y, status:v, doneAt:v === 'done' ? ymOf(today()) : y.doneAt} : y)).then(() => { closeModal(ov); toast(v === 'done' ? '太好了，移到「已經改好了」' : '已放進「之後再改」'); }); const b1 = ov.querySelector('[data-imdone]'), b2 = ov.querySelector('[data-imlater]'); if (b1) b1.onclick = () => st('done'); if (b2) b2.onclick = () => st('later'); }, 0); },
-  aiReportR: el => aiReportModal(el.dataset.m, String(UI.imN || 1)),
+  ccStmt: el => ccStmtModal(el.dataset.id), offsetP: el => offsetModal(el.dataset.id), imNew: () => improveModal({}), imEdit: el => { const x = improves().find(y => y.id === el.dataset.id); if (!x) return; improveModal({}, x); setTimeout(() => { const f = document.querySelector('.ov:last-child .mft'); if (f && x.status === 'active') f.insertAdjacentHTML('afterbegin', '<button class="btn" data-imdone>改好了</button><button class="btn" data-imlater>之後再改</button>'); const ov = document.querySelector('.ov:last-child'); const st = v => saveImproves(improves().map(y => y.id === x.id ? {...y, status:v, doneAt:v === 'done' ? ymOf(today()) : y.doneAt} : y)).then(() => { closeModal(ov); toast(v === 'done' ? '太好了，移到「已經改好了」' : '已放進「之後再改」'); }); const b1 = ov.querySelector('[data-imdone]'), b2 = ov.querySelector('[data-imlater]'); if (b1) b1.onclick = () => st('done'); if (b2) b2.onclick = () => st('later'); }, 0); },
+  aiReportR: el => aiReportModal(el.dataset.m, UI.imN || 0),
   groupPay: el => { let pre = {}; if (el.dataset.fromtx){ const md = el.closest('.ov') || document; pre = {total:(md.querySelector('#t_amt') || {}).value || '', desc:(md.querySelector('#t_note') || {}).value || '', date:(md.querySelector('#t_date') || {}).value || today(), accountId:(md.querySelector('#t_acc') || {}).value || ''}; closeModal(); } groupPayModal(pre); },
   headRecv: el => { const s = S.shared[el.dataset.id]; if (!s || !s.heads) return; const r = comp().sh[s.id]; settleModal(null, {dir:'in', personId:s.personId, amount:r2(Math.min(s.heads.per, r.leftO)), items:[s.id]}); }, aiReport: () => aiReportModal(UI.anMonth || ymOf(today())),
   hoursEdit: el => hoursModal(el.dataset.m || ymOf(today())), leaveNew: () => leaveModal(), leaveEdit: el => { const l = leavesOf().find(x => x.id === el.dataset.id); if (l) leaveModal(l); },
@@ -5998,7 +6074,7 @@ const ACTIONS = {
   newBudget: el => budgetModal(el.dataset.id || ''), editBudget: el => el.dataset.id.startsWith('grp:') ? groupModal(el.dataset.id.slice(4)) : budgetModal(el.dataset.id),
   newGroup: el => groupModal(''),
   newShared: () => { if (!C.accounts.length) return toast('請先新增帳戶', 'err'); txModal(null, {split:true, scene:C.settings.scenes.includes('朋友') ? '朋友' : C.settings.dailyScene}); },
-  newSettle: () => settleModal(null, {dir:'in'}), newRepay: () => settleModal(null, {dir:'out'}), editSettle: el => settleModal(S.settle[el.dataset.id]),
+  newSettle: () => settleModal(null, {dir:'in'}), newRepay: () => settleModal(null, {dir:'out'}), editSettle: el => { const st = S.settle[el.dataset.id]; if (st && st.offset){ const ov = openModal('互相抵掉的紀錄', `<div class="sub">${mdLabel(st.date)} 和 ${esc(person(st.personId)?.name || '')} 互相抵掉 ${money(st.amount)}。取消的話，原本的欠款會回到還沒抵掉的樣子。</div>`, {foot:'<button class="btn dng" data-del>取消這次抵掉</button><span class="sp"></span><button class="btn" data-close>關閉</button>'}); ov.querySelector('[data-del]').onclick = () => busy(ov.querySelector('[data-del]'), async () => { const sts = Object.values(S.settle).filter(x => x.offset === st.offset); for (const x of sts){ for (const al of Object.values(S.alloc).filter(a => a.settleId === x.id)) await del('alloc', al.id); await del('settle', x.id); } closeModal(ov); toast('已取消'); }); return; } settleModal(st); },
   settleWeek: el => { const c = comp(); const dir = el.dataset.dir || 'in'; const items = Object.values(S.shared).filter(s => s.personId === el.dataset.p && shDir(s) === dir && weekStart(s.date) === el.dataset.w && (c.sh[s.id]?.left || 0) > 0).sort((a, b) => a.date < b.date ? -1 : 1); settleModal(null, {dir, personId:el.dataset.p, amount:r2(items.reduce((x, s) => x + c.sh[s.id].left, 0)), items:items.map(s => s.id)}); },
   pfilter: el => { UI.sharedPerson = UI.sharedPerson === el.dataset.id ? '' : el.dataset.id; render(); },
   newBenefit: () => benefitModal(), editBenefit: el => benefitModal(S.benefit[el.dataset.id]),
